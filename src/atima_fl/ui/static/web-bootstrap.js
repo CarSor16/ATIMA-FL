@@ -21,6 +21,15 @@ function updateResultsOverview(values){
   }
 }
 function startStaticViewer(){
+  const links=document.querySelectorAll(".web-header nav a");
+  function markSection(){
+    for(const a of links){
+      if(a.hash===(location.hash||"#results"))a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    }
+  }
+  markSection();
+  window.addEventListener("hashchange",markSection);
   for(const link of document.querySelectorAll(".web-header nav a, .fl-open")){
     link.addEventListener("click",event=>{
       const dest=$(link.hash.slice(1));
