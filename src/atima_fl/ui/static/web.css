@@ -308,7 +308,8 @@ body.web-viewer main .fields{display:grid;grid-template-columns:repeat(auto-fit,
 body.web-viewer main .result-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 
 /* designer panels */
-body.web-viewer details.aurora-panel{margin-bottom:32px}
+body.web-viewer details.aurora-panel{margin-bottom:32px;transform:none}
+body.web-viewer details.aurora-panel:hover{transform:none;border-color:var(--line)}
 body.web-viewer details.aurora-panel>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:19px;font-weight:650;color:var(--ink)}
 body.web-viewer details.aurora-panel>summary::-webkit-details-marker{display:none}
 body.web-viewer details.aurora-panel>summary .summary-title{font-size:19px;letter-spacing:-.01em;color:var(--ink)}
