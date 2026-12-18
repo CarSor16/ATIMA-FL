@@ -121,3 +121,20 @@ body.web-viewer main{max-width:1456px;padding:0 clamp(16px,4vw,56px) 32px;min-wi
 @media(max-width:500px){.rx-chart text{font-size:19px}.rx-legend{gap:6px 12px;font-size:13px}.rx-row>label{flex-basis:130px}.rx-tabs{display:grid;grid-template-columns:1fr 1fr}.rx-tabs .rx-tab{text-align:left}}
 
 .web-viewer:not(.has-evidence) .rx-advanced{display:none}
+
+.web-viewer .result-import{padding:14px 18px;font-size:14px}
+.web-viewer .result-import>summary{font-size:15px}
+.web-viewer #web-folder-access{padding:14px 18px;margin:12px 0}
+.web-viewer #web-folder-access h3{margin:0;font-size:15px}
+.web-viewer #web-folder-access .result-actions{margin:0;gap:8px}
+.web-viewer #web-folder-access #web-folder-status:empty{display:none}
+.has-evidence #results>.result-import>p:not([id]),.has-evidence #web-folder-access>p:not([id]){display:none}
+.has-evidence #web-folder-access{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.has-evidence #web-folder-access h3{display:none}
+.has-evidence #web-folder-access #web-folder-status{width:100%;margin:0}
+.has-evidence #results>.result-import>.result-actions{margin:4px 0}
+.web-viewer #local-results-errors{max-height:240px;overflow:auto}
+.web-viewer .rx-row button:disabled{opacity:.55}
+.web-viewer .rx-grid :is(.rx-callout,.rx-mean){margin-bottom:0}
+.web-viewer .rx-grid .rx-bar{font-variant-numeric:tabular-nums}
+.web-viewer .rx-row:empty{display:none}

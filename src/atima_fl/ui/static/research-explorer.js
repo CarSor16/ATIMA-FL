@@ -97,6 +97,9 @@ const ResearchExplorer=(()=>{
     const {pairs,start,end,cap,windowOK}=s;
     if(!windowOK){root.append(line(t("A valid attack window is required for recovery.","Per misurare il rientro serve una finestra di attacco valida.")));return;}
     const {k,q,duration,lo,until}=state;
+    if(s.b<0||pairs.some(p=>![...p.a.hist.values()].some(x=>x.matrix)||![...p.c.hist.values()].some(x=>x.matrix))){
+      root.append(line(t("Detection and diagnosis require per-round matrices with audited class support and one Normal or Benign class. Recorded Macro-F1 remains available separately.","Rilevamento e diagnosi richiedono matrici per round con supporti verificabili e una classe Normal o Benign. La Macro-F1 registrata resta consultabile separatamente."),"rx-callout"));
+    }
     for(const p of pairs)for(let r=1;r<=cap;r++){
       const a=p.a.hist.get(r),c=p.c.hist.get(r);
       if(!a&&!c)continue;
@@ -266,7 +269,8 @@ const ResearchExplorer=(()=>{
     function init(index){
       g=out[+index];previous=g.key;
       const c=g.run.config,end=c.attack_end,cap=g.run.round;
-      state={k:g.run.classes.length===2?"miss":"type",q:90,duration:3,lo:Math.max(1,end-9),until:cap,round:null,
+      const hasMatrices=g.pairs.some(({run,clean})=>run.history.some(r=>r.confusion_matrix)&&clean.history.some(r=>r.confusion_matrix));
+      state={k:!hasMatrices?"f1":g.run.classes.length===2?"miss":"type",q:90,duration:3,lo:Math.max(1,end-9),until:cap,round:null,
         phase:end<cap?"post":"during",split:"test",sort:"size",page:0,omit:new Set(),edit:false};
       stats.textContent=g.pairs.length+"/"+g.expected+" "+t("paired seeds","seed appaiati")+" · "+new Set(g.pairs.map(p=>p.clean.id)).size+" No Attack · "+t("Attack","Attacco")+" R"+c.attack_start+"–"+end;
       draw();
@@ -304,6 +308,12 @@ const ResearchExplorer=(()=>{
         if(active==="recovery"&&s.windowOK)note.push("P"+state.q+" · R"+state.lo+"–"+s.end+" · "+state.duration+" "+t("consecutive rounds","round consecutivi")+" · R"+(s.end+1)+"–"+state.until,phaseName(state.phase)+" · "+metric(state.k));
         if(active==="patterns")note.push(phaseName(state.split),"    "+JSON.stringify([...state.omit].map(i=>s.labels[i])));
         note.push("",t("Descriptive analysis. Positive differences indicate deterioration in recovery metrics. Test and validation are separate.","Analisi descrittiva. Scarti positivi indicano peggioramento nelle metriche di recupero. Test e validazione sono separati."));
+        for(const table of content.querySelectorAll("table")){
+          const tableRows=Array.from(table.rows,r=>Array.from(r.cells,c=>c.textContent.replace(/[|\\<>\r\n]/g," ")));
+          if(!tableRows.length)continue;
+          tableRows.splice(1,0,tableRows[0].map(()=>"---"));
+          note.push("",...tableRows.map(r=>"| "+r.join(" | ")+" |"));
+        }
         downloadNote(note);
       }));
       if(index>=0)content.querySelectorAll(controls)[index]?.focus({preventScroll:true});

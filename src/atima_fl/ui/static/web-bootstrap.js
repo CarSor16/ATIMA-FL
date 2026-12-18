@@ -22,11 +22,15 @@ function updateResultsOverview(values){
 }
 function startStaticViewer(){
   for(const link of document.querySelectorAll(".web-header nav a, .fl-open")){
-    link.addEventListener("click",()=>{
+    link.addEventListener("click",event=>{
       const dest=$(link.hash.slice(1));
       if(dest?.tagName==="DETAILS")dest.open=true;
       const parent=dest?.closest("details");
       if(parent)parent.open=true;
+      if(dest?.type==="file"){
+        event.preventDefault();
+        dest.click();
+      }
     });
   }
   initializeAnalysisControls();
