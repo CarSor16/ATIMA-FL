@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src/atima_fl/ui/static"
 ASSETS = (
     "style.css", "i18n.js", "analysis-core.js", "local-results.js",
-    "results.js", "fl-diagnostics.js", "web-folder.js", "web-designer.js", "web-study.js", "web-bootstrap.js", "atima-shield-hd.png",
+    "results.js", "fl-diagnostics.js", "web-folder.js", "web-designer.js", "web-study.js", "recovery-study.js", "research-explorer.js", "web-bootstrap.js", "atima-shield-hd.png",
 )
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; "
@@ -56,7 +56,12 @@ def build(output):
               '<button type="button" class="secondary" id="web-folder-refresh">Refresh authorized folder</button></div>'
               '<label class="chart-check"><input type="checkbox" id="web-folder-remember"> Remember folder reference on this device</label>'
               '<p id="web-folder-status" role="status" aria-live="polite"></p></div>')
-    results = replace_once(results, '<section id="manual-comparison"', folder + '<section id="manual-comparison"')
+    research = '<section id="research-explorer" aria-label="Paired analysis" hidden></section>'
+    manual = '<details class="rx-advanced"><summary>Compare individual experiments</summary>'
+    results = replace_once(results, '<section id="manual-comparison"',
+                           folder + research + manual + '<section id="manual-comparison"')
+    results = replace_once(results, '<div class="results-workspace-tools">',
+                           '</details><div class="results-workspace-tools">')
     # Avoid claiming that imported metadata has been independently verified.
     results = results.replace('Paired attack vs baseline', 'Metadata-matched attack vs baseline')
     from atima_fl.core.configuration import ExperimentConfig
@@ -101,18 +106,32 @@ def build(output):
 <link rel="icon" href="./atima-shield-hd.png">
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./web.css">{scripts}
 </head><body class="web-viewer"><a class="skip-link" href="#main-content">Skip to analysis</a>
-<main id="main-content"><header class="web-header"><div class="web-brand">
-<img src="./atima-shield-hd.png" width="64" height="64" alt="">
-<div><span class="section-eyebrow">ATIMA-FL / WEB STUDIO</span><h1>Results Explorer</h1>
-<p>Compare federated intrusion-detection experiments on your device.</p></div></div>
+<header class="web-header"><div class="web-brand">
+<img src="./atima-shield-hd.png" width="38" height="38" alt=""><strong>ATIMA-FL</strong>
+<nav aria-label="Studio"><a href="#results"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-8"/></svg>Results</a><a href="#web-designer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7m4 0h7M3 17h3m4 0h11M10 4h4v6h-4zM6 14h4v6H6z"/></svg>Designer</a><a href="#web-study"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Study Exchange</a></nav></div>
 <div class="header-tools"><label>Language<select id="web-language"><option value="en">English</option><option value="it">Italiano</option></select></label>
 <button type="button" class="theme-toggle" id="web-theme">Light mode</button></div></header>
-<section class="card web-privacy"><h2>Local evidence, no upload</h2>
-<p>Choose an experiment or campaign folder. The site serves application files only; experiment data stays in this browser tab. No backend, SSH connection, account or cookie is required.</p>
-<p>Recorded summaries and metadata are not independent proof of experimental validity. Logit analysis requires a labeled test_logits.json file. Draft experiment design is available below; authoritative validation, plan export and training remain local.</p></section>
+<main id="main-content"><section class="fl-mast"><div><p class="fl-caption">Web Studio</p>
+<h1>Results Explorer</h1>
+<p>Compare each attack with its No Attack control, seed by seed.</p>
+<a class="fl-open" href="#local-results-folder">Choose a results folder <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 11v6m-3-3 3 3 3-3"/></svg></a>
+</div><svg class="orbit" viewBox="0 0 480 360" aria-hidden="true">
+<defs>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#b6c8ff"/><stop offset="1" stop-color="#4247ce"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#262385"/><stop offset="1" stop-color="#7876ed"/></linearGradient>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" opacity=".23"/></pattern>
+<g id="plane"><path d="M-112 0 0 56 112 0V10L0 66 -112 10Z" fill="url(#edge)"/><path d="M-112 0 0 -56 112 0 0 56Z" fill="url(#glass)" stroke="#d7ddff"/><path d="M-84 0 0 -42 84 0 0 42ZM-56 0 0 -28 56 0 0 28ZM-28 0 0 -14 28 0 0 14Z" fill="none" stroke="#edf2ff" opacity=".7"/></g>
+<g id="client"><path d="M-16 0 0 8 16 0V13L0 21 -16 13Z" fill="#4243b1"/><path d="M0 8 16 0V13L0 21Z" fill="#222668"/><path d="M-16 0 0 -8 16 0 0 8Z" fill="#99adff" stroke="#d8dffe"/></g></defs>
+<rect width="480" height="360" fill="url(#dots)"/>
+<g transform="translate(240 178)"><g fill="none" stroke="currentColor" opacity=".4"><ellipse rx="210" ry="107" stroke-dasharray="3 5"/><ellipse rx="174" ry="85"/><path d="M-227 0H227M0 -154V154M-158 -79 158 79M-158 79 158 -79"/></g>
+<use href="#client" x="210" y="-8"/><use href="#client" x="170" y="55"/><use href="#client" x="65" y="94"/><use href="#client" x="-65" y="94"/><use href="#client" x="-170" y="55"/><use href="#client" x="-210" y="-8"/><use href="#client" x="-170" y="-71"/><use href="#client" x="-65" y="-110"/><use href="#client" x="65" y="-110"/><use href="#client" x="170" y="-71"/>
+<use href="#plane" y="46"/><use href="#plane" y="14"/><g class="lift"><use href="#plane" y="-18"/><use href="#plane" y="-50"/>
+<path d="M-23 -61 0 -49 23 -61V-40L0 -28 -23 -40Z" fill="#db472d"/><path d="M-23 -61 0 -73 23 -61 0 -49Z" fill="#ffb28a"/><path d="M0 -49 23 -61V-40L0 -28Z" fill="#ad3022"/></g></g></svg></section>
+<details class="web-privacy"><summary>Files stay on this device</summary>
+<p>Only application files are served. Experiment data is read in this tab. The network illustration is schematic. Recorded summaries do not independently verify experiments. Logits require test_logits.json. Training and authoritative plan validation run locally.</p></details>
 <noscript><p>JavaScript is required to read and analyze local files.</p></noscript>
-{designer}
 {results}
+{designer}
 {study}
 <footer class="web-footer">ATIMA-FL · Research software · Static local-first viewer</footer>
 </main></body></html>"""

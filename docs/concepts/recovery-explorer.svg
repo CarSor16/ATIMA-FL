@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="940" viewBox="0 0 1360 940" role="img" aria-labelledby="title desc">
+<title id="title">ATIMA-FL · Studio del recupero · Proposta per la vista dei risultati</title>
+<desc id="desc">Esempio sintetico con tre seed. Una rete federata in prospettiva illustra lo scambio degli aggiornamenti. Nel terzo round dopo lo stop la media degli errori di diagnosi è zero, ma due seed peggiorano e uno migliora.</desc>
+<defs>
+<linearGradient id="depth" x2="0" y2="1"><stop stop-color="#214958"/><stop offset="1" stop-color="#092736"/></linearGradient>
+<linearGradient id="tile" x2="1" y2="0.6"><stop stop-color="#d5fff1"/><stop offset="1" stop-color="#62c6af"/></linearGradient>
+<pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 32 0 64 16 32 32Z" fill="none" stroke="#54818b" stroke-width=".65"/></pattern>
+<clipPath id="cut"><path d="M760 68H1320V260H760Z"/></clipPath>
+<g id="unit"><path d="M-17 0 0 8.5 17 0V7L0 16 -17 7Z" fill="#287d79"/><path d="M0 8.5 17 0V7L0 16Z" fill="#17535a"/><path d="M-17 0 0 -8.5 17 0 0 8.5Z" fill="url(#tile)" stroke="#d7fff8" stroke-width=".75"/></g>
+<g id="layer"><path d="M-51 0 0 25.5 51 0V8L0 34 -51 8Z" fill="url(#depth)" stroke="#619eaa"/><path d="M-51 0 0 -25.5 51 0 0 25.5Z" fill="#244e5e" stroke="#9cd2d5"/><path d="M-33 0 0 -16.5 33 0 0 16.5Z" fill="none" stroke="#6b9aaa"/><path d="M0 25.5V34" stroke="#98cacc"/></g>
+<style>@media(prefers-reduced-motion:reduce){.packet{display:none}}text{font-family:Inter,"Segoe UI",sans-serif;font-size:16px;fill:#142f3e;font-variant-numeric:tabular-nums}.small{font-size:14px}.body{font-size:17px}.meta{font-family:Consolas,monospace;font-size:14px}.ink{fill:#0a2634}.sub{fill:#516a76}.white{fill:#f4faf9}.pale{fill:#aaccd1}.mint{fill:#91ead2}.teal{fill:#006f69}.rust{fill:#ad3d1c}.bold{font-weight:600}.headline{font:normal 43px Georgia,serif}.section{font-size:22px;font-weight:600}.rule{stroke:#cedad9}.axis{stroke:#829a9e}.tiny{font-size:13px}.series{stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:3.5}</style>
+</defs>
+<rect width="1360" height="940" fill="#f7f9f6"/>
+<rect width="1360" height="260" fill="#0b2837"/>
+<path d="M58 19 74 25V38Q73 48 58 54Q43 48 42 38V25Z" fill="none" stroke="#83e4ca" stroke-width="2.4"/><path d="m49 40 9-12 9 12m-14-4h10" stroke="#83e4ca" stroke-width="2.5" fill="none"/>
+<text x="88" y="44" class="white section">ATIMA-FL</text>
+<text x="256" y="43" class="white bold">Risultati</text><text x="370" y="43" class="pale">Esperimenti</text><text x="513" y="43" class="pale">Studi</text>
+<text x="1114" y="43" class="pale small">Italiano  ▾</text><text x="1230" y="43" class="pale small">Tema chiaro</text>
+<path d="M40 68H1320" stroke="#335260"/><path d="M254 67H325" stroke="#8ce5ca" stroke-width="3"/>
+<text x="46" y="112" class="mint meta">ESEMPIO SINTETICO   /   VALIDAZIONE</text>
+<text x="44" y="166" class="white headline">Quando rientra l’errore?</text>
+<text x="46" y="203" class="pale body">Confronta ogni seed con il suo controllo dopo la fine dell’attacco.</text>
+<text x="46" y="235" class="white small">3 coppie compatibili   ·   1 partizione   ·   5 round dopo lo stop</text>
+<g clip-path="url(#cut)"><path d="M760 165 1040 25 1340 175 1060 315Z" fill="url(#grid)" opacity=".37"/>
+<g transform="translate(1044 164)"><path d="M-209 -2 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-142.12" cy="-1.36" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-209;0;-209" dur="4.8s" begin="0s" repeatCount="1"/><animate attributeName="cy" values="-2;0;-2" dur="4.8s" begin="0s" repeatCount="1"/></circle>
+<path d="M-144 -35 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-97.92" cy="-23.8" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-144;0;-144" dur="4.8s" begin="-0.43s" repeatCount="1"/><animate attributeName="cy" values="-35;0;-35" dur="4.8s" begin="-0.43s" repeatCount="1"/></circle>
+<path d="M-78 -68 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-53.040000000000006" cy="-46.24" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-78;0;-78" dur="4.8s" begin="-0.86s" repeatCount="1"/><animate attributeName="cy" values="-68;0;-68" dur="4.8s" begin="-0.86s" repeatCount="1"/></circle>
+<path d="M72 -68 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="48.96" cy="-46.24" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="72;0;72" dur="4.8s" begin="-1.29s" repeatCount="1"/><animate attributeName="cy" values="-68;0;-68" dur="4.8s" begin="-1.29s" repeatCount="1"/></circle>
+<path d="M138 -35 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="93.84" cy="-23.8" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="138;0;138" dur="4.8s" begin="-1.72s" repeatCount="1"/><animate attributeName="cy" values="-35;0;-35" dur="4.8s" begin="-1.72s" repeatCount="1"/></circle>
+<path d="M205 -2 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="139.4" cy="-1.36" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="205;0;205" dur="4.8s" begin="-2.15s" repeatCount="1"/><animate attributeName="cy" values="-2;0;-2" dur="4.8s" begin="-2.15s" repeatCount="1"/></circle>
+<path d="M140 31 0 0" stroke="#ffaa76" stroke-width="1.6" fill="none" stroke-dasharray="5 4"/><circle cx="95.2" cy="21.080000000000002" class="packet" r="3" fill="#ffaa76"><animate attributeName="cx" values="140;0;140" dur="4.8s" begin="-2.58s" repeatCount="1"/><animate attributeName="cy" values="31;0;31" dur="4.8s" begin="-2.58s" repeatCount="1"/></circle>
+<path d="M74 64 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="50.32" cy="43.52" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="74;0;74" dur="4.8s" begin="-3.01s" repeatCount="1"/><animate attributeName="cy" values="64;0;64" dur="4.8s" begin="-3.01s" repeatCount="1"/></circle>
+<path d="M-80 64 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-54.400000000000006" cy="43.52" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-80;0;-80" dur="4.8s" begin="-3.44s" repeatCount="1"/><animate attributeName="cy" values="64;0;64" dur="4.8s" begin="-3.44s" repeatCount="1"/></circle>
+<path d="M-146 31 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-99.28" cy="21.080000000000002" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-146;0;-146" dur="4.8s" begin="-3.87s" repeatCount="1"/><animate attributeName="cy" values="31;0;31" dur="4.8s" begin="-3.87s" repeatCount="1"/></circle><use href="#unit" x="-209" y="-2"/>
+<use href="#unit" x="-144" y="-35"/>
+<use href="#unit" x="-78" y="-68"/>
+<use href="#unit" x="72" y="-68"/>
+<use href="#unit" x="138" y="-35"/>
+<use href="#unit" x="205" y="-2"/>
+<use href="#unit" x="140" y="31"/><path transform="translate(140 31)" d="M-17 0 0 -8.5 17 0 0 8.5Z" fill="#ffac7e"/>
+<use href="#unit" x="74" y="64"/>
+<use href="#unit" x="-80" y="64"/>
+<use href="#unit" x="-146" y="31"/><use href="#layer" y="-3"/><use href="#layer" y="-17"/><use href="#layer" y="-31"/>
+<path d="M-23 -31 0 -43 23 -31 0 -19Z" fill="#8ae3c8"/><path d="M-12 -31 0 -37 12 -31 0 -25Z" fill="#123d49"/>
+</g></g>
+<rect y="260" width="1360" height="76" fill="#eaf0ef"/>
+<text x="46" y="306" class="bold">FedAvg  ▾</text><path d="M167 281V315M373 281V315M602 281V315M871 281V315" class="rule"/>
+<text x="192" y="306">16 classi · non-IID  ▾</text><text x="398" y="306">LocalClassGradient  ▾</text><text x="628" y="306">Tutti i seed abbinati  ▾</text>
+<text x="903" y="306" class="teal bold">Criterio di rientro  ▾</text>
+<rect x="1120" y="276" width="194" height="44" rx="6" fill="#006962"/><text x="1217" y="304" text-anchor="middle" class="white bold">Cambia cartella</text>
+<text x="46" y="384" class="teal bold">Recupero</text><text x="192" y="384" class="sub">Errori tra classi</text><text x="378" y="384" class="sub">Difese</text><text x="492" y="384" class="sub">Dati e copertura</text><text x="1314" y="384" text-anchor="end" class="teal bold">Esporta confronto ↓</text>
+<path d="M46 402H1314" class="rule"/><path d="M46 401H122" stroke="#00736a" stroke-width="3"/>
+<text x="46" y="452" class="section">Errori in più ogni 100 intrusioni</text>
+<text x="46" y="482" class="sub">Attacco − No Attack sullo stesso seed · media delle 3 coppie</text>
+<path d="M48 519h30" stroke="#b84220" stroke-width="3.5"/><circle cx="63" cy="519" r="5" fill="#b84220"/><text x="88" y="524" class="small">Tipo errato</text>
+<path d="M215 519h32" stroke="#006f69" stroke-width="3.5" stroke-dasharray="6 4"/><rect x="226" y="514" width="10" height="10" fill="#006f69"/><text x="259" y="524" class="small">Intrusione mancata</text>
+<text x="797" y="524" text-anchor="end" class="sub small">Round dallo stop</text>
+<rect x="413" y="549" width="70" height="200" fill="#e2ece9"/>
+<path d="M98 558H798M98 604H798M98 650H798M98 696H798" class="rule" fill="none"/>
+<path d="M98 742H798" class="axis"/><path d="M448 549V748" stroke="#56777b" stroke-dasharray="4 4"/>
+<g text-anchor="end" class="sub"><text x="80" y="563" class="sub meta">8</text><text x="80" y="609" class="sub meta">6</text><text x="80" y="655" class="sub meta">4</text><text x="80" y="701" class="sub meta">2</text><text x="80" y="747" class="sub meta">0</text></g>
+<path d="M116 581 282 650 448 742 614 696 780 673" class="series" stroke="#b84220"/>
+<path d="M116 719 282 742 448 742 614 742 780 742" class="series" stroke="#006f69" stroke-dasharray="7 6"/>
+<circle cx="116" cy="581" r="5" fill="#b84220" stroke="#b84220" stroke-width="3"/><rect x="111" y="714" width="10" height="10" fill="#006f69"/><text x="116" y="776" text-anchor="middle" class="meta sub">+1</text><circle cx="282" cy="650" r="5" fill="#b84220" stroke="#b84220" stroke-width="3"/><rect x="277" y="737" width="10" height="10" fill="#006f69"/><text x="282" y="776" text-anchor="middle" class="meta sub">+2</text><circle cx="448" cy="742" r="10" fill="white" stroke="#b84220" stroke-width="3"/><rect x="443" y="737" width="10" height="10" fill="#006f69"/><text x="448" y="776" text-anchor="middle" class="meta teal bold">+3</text><circle cx="614" cy="696" r="5" fill="#b84220" stroke="#b84220" stroke-width="3"/><rect x="609" y="737" width="10" height="10" fill="#006f69"/><text x="614" y="776" text-anchor="middle" class="meta sub">+4</text><circle cx="780" cy="673" r="5" fill="#b84220" stroke="#b84220" stroke-width="3"/><rect x="775" y="737" width="10" height="10" fill="#006f69"/><text x="780" y="776" text-anchor="middle" class="meta sub">+5</text>
+<path d="M850 437V791" class="rule"/>
+<text x="890" y="452" class="section">Tipo errato · round +3</text>
+<text x="890" y="482" class="sub">Scarto di ciascun seed dal suo controllo</text>
+<text x="986" y="535" class="teal small">Meno errori</text><text x="1255" y="535" text-anchor="end" class="rust small">Più errori</text>
+<path d="M1120 550V709" class="axis"/>
+<text x="891" y="582">Seed 1</text><rect x="1120" y="563" width="48" height="26" fill="#b84220"/><text x="1312" y="582" text-anchor="end" class="meta bold rust">+2,00</text><text x="891" y="634">Seed 2</text><rect x="1120" y="615" width="72" height="26" fill="#b84220"/><text x="1312" y="634" text-anchor="end" class="meta bold rust">+3,00</text><text x="891" y="686">Seed 3</text><rect x="1000" y="667" width="120" height="26" fill="#006f69"/><text x="1312" y="686" text-anchor="end" class="meta bold teal">−5,00</text>
+<path d="M890 721H1314" class="rule"/><text x="891" y="756" class="bold">Media</text><text x="1312" y="756" text-anchor="end" class="bold">0,00</text>
+<text x="891" y="788" class="sub small">Due seed peggiorano, uno migliora.</text>
+<rect x="46" y="824" width="1268" height="67" rx="5" fill="#e4eeeb"/><path d="M46 824V891" stroke="#006f69" stroke-width="4"/>
+<text x="67" y="853" class="bold">La media torna a zero per un solo round.</text><text x="67" y="877" class="sub small">Nei due round successivi gli errori di diagnosi tornano sopra il controllo. Esamina le singole coppie prima di concludere.</text>
+<text x="46" y="921" class="sub tiny">ATIMA-FL   /   Prototipo grafico con dati inventati. I controlli sono illustrativi.</text><text x="1314" y="921" text-anchor="end" class="sub tiny">Validazione   ·   Test finale separato</text>
+</svg>

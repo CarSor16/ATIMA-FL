@@ -40,7 +40,7 @@ const ATIMALocalResults=(()=>{
     });
   }
   function historyRows(history){
-    if(!Array.isArray(history)||history.length>200)throw Error("Invalid validation history");
+    if(!Array.isArray(history)||history.length>1000)throw Error("Expected a validation history of up to 1000 rounds");
     let previous=0;
     return history.map(r=>{
       if(!object(r)||!Number.isInteger(r.round)||r.round<=previous||r.round>1000)throw Error("Invalid validation round");
@@ -59,7 +59,7 @@ const ATIMALocalResults=(()=>{
     const c=m.config,a=object(m.dataset_audit)?m.dataset_audit:{},base=audited(m);
     if(metrics.federated!==undefined){
       const rows=metrics.federated?.rounds;
-      if(!object(metrics.federated)||(rows!==undefined&&(!Array.isArray(rows)||rows.length>200||rows.some(row=>!object(row)||!Number.isInteger(row.round)||row.round<1||row.round>1000))))throw Error("Invalid federated telemetry");
+      if(!object(metrics.federated)||(rows!==undefined&&(!Array.isArray(rows)||rows.length>1000||rows.some(row=>!object(row)||!Number.isInteger(row.round)||row.round<1||row.round>1000))))throw Error("Invalid federated telemetry");
     }
     const test=metrics.test;
     if(test!==undefined){
@@ -122,8 +122,9 @@ const ATIMALocalResults=(()=>{
         const bytes=[manifest,final,history].filter(Boolean).reduce((n,f)=>n+f.size,0);
         if(total+bytes>64*1024*1024){errors.push({id:dir,reason:"Folder exceeds 64 MiB summary budget; select a smaller folder"});continue;}
         total+=bytes;
+        if(history?.size>12*1024*1024)throw Error("Validation history exceeds 12 MiB");
         const m=await json(manifest,2*1024*1024);
-        const value=project(dir,m,final?await json(final,12*1024*1024):{},history?await json(history,2*1024*1024):[],Number.isFinite(manifest.lastModified)?new Date(manifest.lastModified).toISOString():null);
+        const value=project(dir,m,final?await json(final,12*1024*1024):{},history?await json(history,12*1024*1024):[],Number.isFinite(manifest.lastModified)?new Date(manifest.lastModified).toISOString():null);
         runs.push(value);
         if(entries.has("test_logits.json"))logits.set(dir,entries.get("test_logits.json"));
       }catch(error){errors.push({id:dir,reason:error.message});}

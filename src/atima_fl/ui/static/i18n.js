@@ -1,5 +1,14 @@
 "use strict";
 const UI_TRANSLATIONS = {
+  "Compare individual experiments": "Confronta singoli esperimenti",
+  "Paired analysis": "Analisi appaiata",
+  "Compare each attack with its No Attack control, seed by seed.": "Confronta ogni attacco con il suo controllo No Attack, seed per seed.",
+  "Choose a results folder": "Scegli una cartella di risultati",
+  "Files stay on this device": "I file restano su questo dispositivo",
+  "Only application files are served. Experiment data is read in this tab. The network illustration is schematic. Recorded summaries do not independently verify experiments. Logits require test_logits.json. Training and authoritative plan validation run locally.": "Il sito distribuisce solo l’applicazione. I dati vengono letti in questa scheda. La rete è illustrativa. I riepiloghi non certificano la validità degli esperimenti. Per i logit serve test_logits.json. Training e validazione dei piani avvengono in locale.",
+  "Results Explorer": "Esplora i risultati",
+  "Study Exchange": "Scambio studi",
+  "Designer": "Progettazione",
   "Multi-seed analysis": "Analisi multi-seed",
   "Browse all compatible seed groups": "Sfoglia tutti i gruppi di seed compatibili",
   "Open to select a compatible seed group and compare final test Macro-F1 means.": "Apri per selezionare un gruppo di seed compatibile e confrontare le medie di Macro-F1 sul test finale.",
