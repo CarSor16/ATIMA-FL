@@ -9,6 +9,13 @@ function updateResultsOverview(values){
   const root=$("results-overview"),byId=new Map(values.map(r=>[r.id,r]));
   root.replaceChildren();
   document.body.classList.toggle("has-evidence",values.length>0);
+  try{ResearchExplorer.mount(values);}
+  catch(error){
+    const panel=$("research-explorer");
+    panel.hidden=false;
+    panel.replaceChildren(node("p",currentLanguage==="it"?"Analisi appaiata non disponibile. Controlla i metadati dei run.":"Paired analysis unavailable. Check run metadata.","error"));
+    console.error("Paired analysis failed",error.name);
+  }
   for(const [count,title,detail] of [[values.length,"Local runs","Selected folder"],[values.filter(r=>r.status==="complete").length,"Complete runs","Manifest status"],[values.filter(r=>verifiedPair(r,byId)).length,"Metadata-matched pairs","Not independently verified"]]){
     const card=node("article",undefined,"overview-tile");card.append(node("span",title,"overview-label"),node("strong",String(count),"overview-number"),node("small",detail));root.append(card);
   }

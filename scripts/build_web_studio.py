@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src/atima_fl/ui/static"
 ASSETS = (
     "style.css", "i18n.js", "analysis-core.js", "local-results.js",
-    "results.js", "fl-diagnostics.js", "web-folder.js", "web-designer.js", "web-study.js", "web-bootstrap.js", "atima-shield-hd.png",
+    "results.js", "fl-diagnostics.js", "web-folder.js", "web-designer.js", "web-study.js", "recovery-study.js", "research-explorer.js", "web-bootstrap.js", "atima-shield-hd.png",
 )
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; "
@@ -56,7 +56,12 @@ def build(output):
               '<button type="button" class="secondary" id="web-folder-refresh">Refresh authorized folder</button></div>'
               '<label class="chart-check"><input type="checkbox" id="web-folder-remember"> Remember folder reference on this device</label>'
               '<p id="web-folder-status" role="status" aria-live="polite"></p></div>')
-    results = replace_once(results, '<section id="manual-comparison"', folder + '<section id="manual-comparison"')
+    research = '<section id="research-explorer" aria-label="Paired analysis" hidden></section>'
+    manual = '<details class="rx-advanced"><summary>Compare individual experiments</summary>'
+    results = replace_once(results, '<section id="manual-comparison"',
+                           folder + research + manual + '<section id="manual-comparison"')
+    results = replace_once(results, '<div class="results-workspace-tools">',
+                           '</details><div class="results-workspace-tools">')
     # Avoid claiming that imported metadata has been independently verified.
     results = results.replace('Paired attack vs baseline', 'Metadata-matched attack vs baseline')
     from atima_fl.core.configuration import ExperimentConfig

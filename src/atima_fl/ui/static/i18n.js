@@ -1,5 +1,7 @@
 "use strict";
 const UI_TRANSLATIONS = {
+  "Compare individual experiments": "Confronta singoli esperimenti",
+  "Paired analysis": "Analisi appaiata",
   "Compare each attack with its No Attack control, seed by seed.": "Confronta ogni attacco con il suo controllo No Attack, seed per seed.",
   "Choose a results folder": "Scegli una cartella di risultati",
   "Files stay on this device": "I file restano su questo dispositivo",
