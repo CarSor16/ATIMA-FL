@@ -102,17 +102,49 @@ def build(output):
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./web.css">{scripts}
 </head><body class="web-viewer"><a class="skip-link" href="#main-content">Skip to analysis</a>
 <main id="main-content"><header class="web-header"><div class="web-brand">
-<img src="./atima-shield-hd.png" width="64" height="64" alt="">
-<div><span class="section-eyebrow">ATIMA-FL / WEB STUDIO</span><h1>Results Explorer</h1>
-<p>Compare federated intrusion-detection experiments on your device.</p></div></div>
+<img src="./atima-shield-hd.png" width="38" height="38" alt=""><strong>ATIMA-FL</strong>
+<nav aria-label="Studio"><a href="#results">Results</a><a href="#web-designer">Designer</a><a href="#web-study">Study Exchange</a></nav></div>
 <div class="header-tools"><label>Language<select id="web-language"><option value="en">English</option><option value="it">Italiano</option></select></label>
 <button type="button" class="theme-toggle" id="web-theme">Light mode</button></div></header>
-<section class="card web-privacy"><h2>Local evidence, no upload</h2>
-<p>Choose an experiment or campaign folder. The site serves application files only; experiment data stays in this browser tab. No backend, SSH connection, account or cookie is required.</p>
-<p>Recorded summaries and metadata are not independent proof of experimental validity. Logit analysis requires a labeled test_logits.json file. Draft experiment design is available below; authoritative validation, plan export and training remain local.</p></section>
+<section class="fl-mast"><div><p class="fl-caption">ATIMA / Web Studio</p>
+<h1>Results Explorer</h1>
+<p>Compare each attack with its No Attack control, seed by seed.</p>
+<a class="fl-open" href="#local-results-folder">Choose a results folder <span aria-hidden="true">↓</span></a>
+</div><svg class="fl-network" viewBox="760 68 560 192" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="depth" x2="0" y2="1"><stop stop-color="#214958"/><stop offset="1" stop-color="#092736"/></linearGradient>
+<linearGradient id="tile" x2="1" y2="0.6"><stop stop-color="#d5fff1"/><stop offset="1" stop-color="#62c6af"/></linearGradient>
+<pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 32 0 64 16 32 32Z" fill="none" stroke="#54818b" stroke-width=".65"/></pattern>
+<clipPath id="cut"><path d="M760 68H1320V260H760Z"/></clipPath>
+<g id="unit"><path d="M-17 0 0 8.5 17 0V7L0 16 -17 7Z" fill="#287d79"/><path d="M0 8.5 17 0V7L0 16Z" fill="#17535a"/><path d="M-17 0 0 -8.5 17 0 0 8.5Z" fill="url(#tile)" stroke="#d7fff8" stroke-width=".75"/></g>
+<g id="layer"><path d="M-51 0 0 25.5 51 0V8L0 34 -51 8Z" fill="url(#depth)" stroke="#619eaa"/><path d="M-51 0 0 -25.5 51 0 0 25.5Z" fill="#244e5e" stroke="#9cd2d5"/><path d="M-33 0 0 -16.5 33 0 0 16.5Z" fill="none" stroke="#6b9aaa"/><path d="M0 25.5V34" stroke="#98cacc"/></g>
+</defs><g clip-path="url(#cut)"><path d="M760 165 1040 25 1340 175 1060 315Z" fill="url(#grid)" opacity=".37"/>
+<g transform="translate(1044 164)"><path d="M-209 -2 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-142.12" cy="-1.36" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-209;0;-209" dur="4.8s" begin="0s" repeatCount="1"/><animate attributeName="cy" values="-2;0;-2" dur="4.8s" begin="0s" repeatCount="1"/></circle>
+<path d="M-144 -35 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-97.92" cy="-23.8" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-144;0;-144" dur="4.8s" begin="-0.43s" repeatCount="1"/><animate attributeName="cy" values="-35;0;-35" dur="4.8s" begin="-0.43s" repeatCount="1"/></circle>
+<path d="M-78 -68 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-53.040000000000006" cy="-46.24" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-78;0;-78" dur="4.8s" begin="-0.86s" repeatCount="1"/><animate attributeName="cy" values="-68;0;-68" dur="4.8s" begin="-0.86s" repeatCount="1"/></circle>
+<path d="M72 -68 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="48.96" cy="-46.24" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="72;0;72" dur="4.8s" begin="-1.29s" repeatCount="1"/><animate attributeName="cy" values="-68;0;-68" dur="4.8s" begin="-1.29s" repeatCount="1"/></circle>
+<path d="M138 -35 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="93.84" cy="-23.8" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="138;0;138" dur="4.8s" begin="-1.72s" repeatCount="1"/><animate attributeName="cy" values="-35;0;-35" dur="4.8s" begin="-1.72s" repeatCount="1"/></circle>
+<path d="M205 -2 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="139.4" cy="-1.36" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="205;0;205" dur="4.8s" begin="-2.15s" repeatCount="1"/><animate attributeName="cy" values="-2;0;-2" dur="4.8s" begin="-2.15s" repeatCount="1"/></circle>
+<path d="M140 31 0 0" stroke="#ffaa76" stroke-width="1.6" fill="none" stroke-dasharray="5 4"/><circle cx="95.2" cy="21.080000000000002" class="packet" r="3" fill="#ffaa76"><animate attributeName="cx" values="140;0;140" dur="4.8s" begin="-2.58s" repeatCount="1"/><animate attributeName="cy" values="31;0;31" dur="4.8s" begin="-2.58s" repeatCount="1"/></circle>
+<path d="M74 64 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="50.32" cy="43.52" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="74;0;74" dur="4.8s" begin="-3.01s" repeatCount="1"/><animate attributeName="cy" values="64;0;64" dur="4.8s" begin="-3.01s" repeatCount="1"/></circle>
+<path d="M-80 64 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-54.400000000000006" cy="43.52" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-80;0;-80" dur="4.8s" begin="-3.44s" repeatCount="1"/><animate attributeName="cy" values="64;0;64" dur="4.8s" begin="-3.44s" repeatCount="1"/></circle>
+<path d="M-146 31 0 0" stroke="#69b0b4" stroke-width="1.6" fill="none" /><circle cx="-99.28" cy="21.080000000000002" class="packet" r="3" fill="#b0f8e6"><animate attributeName="cx" values="-146;0;-146" dur="4.8s" begin="-3.87s" repeatCount="1"/><animate attributeName="cy" values="31;0;31" dur="4.8s" begin="-3.87s" repeatCount="1"/></circle><use href="#unit" x="-209" y="-2"/>
+<use href="#unit" x="-144" y="-35"/>
+<use href="#unit" x="-78" y="-68"/>
+<use href="#unit" x="72" y="-68"/>
+<use href="#unit" x="138" y="-35"/>
+<use href="#unit" x="205" y="-2"/>
+<use href="#unit" x="140" y="31"/><path transform="translate(140 31)" d="M-17 0 0 -8.5 17 0 0 8.5Z" fill="#ffac7e"/>
+<use href="#unit" x="74" y="64"/>
+<use href="#unit" x="-80" y="64"/>
+<use href="#unit" x="-146" y="31"/><use href="#layer" y="-3"/><use href="#layer" y="-17"/><use href="#layer" y="-31"/>
+<path d="M-23 -31 0 -43 23 -31 0 -19Z" fill="#8ae3c8"/><path d="M-12 -31 0 -37 12 -31 0 -25Z" fill="#123d49"/>
+</g></g>
+</svg></section>
+<details class="web-privacy"><summary>Files stay on this device</summary>
+<p>Only application files are served. Experiment data is read in this tab. The network illustration is schematic. Recorded summaries do not independently verify experiments. Logits require test_logits.json. Training and authoritative plan validation run locally.</p></details>
 <noscript><p>JavaScript is required to read and analyze local files.</p></noscript>
-{designer}
 {results}
+{designer}
 {study}
 <footer class="web-footer">ATIMA-FL · Research software · Static local-first viewer</footer>
 </main></body></html>"""
