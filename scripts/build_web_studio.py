@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src/atima_fl/ui/static"
 ASSETS = (
     "style.css", "i18n.js", "analysis-core.js", "local-results.js",
-    "results.js", "fl-diagnostics.js", "web-folder.js", "web-designer.js", "web-study.js", "recovery-study.js", "research-explorer.js", "web-bootstrap.js", "atima-shield-hd.png",
+    "results.js", "fl-diagnostics.js", "web-folder.js", "web-designer.js", "web-study.js", "recovery-study.js", "research-explorer.js", "web-bootstrap.js", "web-aurora.js", "atima-shield-hd.png",
 )
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; "
@@ -70,8 +70,19 @@ def build(output):
 
     defaults = {k: v for k, v in asdict(ExperimentConfig()).items() if k not in LOCAL_FIELDS}
     catalog = json.dumps({"defaults": defaults, "catalog": Registry().catalog()}, ensure_ascii=True, allow_nan=False)
-    designer = """<details class="card" id="web-designer"><summary>Experiment Designer · draft profiles</summary>
+    designer = """<details class="card aurora-panel" id="web-designer"><summary><span class="eyebrow">Web Designer</span><span class="summary-title">Experiment Designer · draft profiles</span></summary>
 <p>Design a single run, multi-seed batch or parameter sweep. No data or credentials are required. Browser checks cover schema and common bounds; plugin hooks and deployment preflight require Local Studio.</p>
+<div class="designer-sliders">
+<div class="slider"><div class="s-head"><label for="web-slider-clients">Total clients</label><output id="web-out-clients" for="web-slider-clients">10</output></div><input id="web-slider-clients" type="range" min="1" max="100" step="1" value="10"></div>
+<div class="slider"><div class="s-head"><label for="web-slider-rounds">Rounds · maximum 250</label><output id="web-out-rounds" for="web-slider-rounds">50</output></div><input id="web-slider-rounds" type="range" min="1" max="250" step="1" value="50"></div>
+<div class="slider ember"><div class="s-head"><label for="web-slider-malicious">Malicious clients · count</label><output id="web-out-malicious" for="web-slider-malicious">1</output></div><input id="web-slider-malicious" type="range" min="0" max="10" step="1" value="1"></div>
+<div class="slider ember"><div class="s-head"><label for="web-slider-start">Active from round (inclusive)</label><output id="web-out-start" for="web-slider-start">10</output></div><input id="web-slider-start" type="range" min="1" max="50" step="1" value="10"></div>
+<div class="slider ember"><div class="s-head"><label for="web-slider-end">Last active round (inclusive)</label><output id="web-out-end" for="web-slider-end">50</output></div><input id="web-slider-end" type="range" min="10" max="50" step="1" value="50"></div>
+</div>
+<div class="designer-visuals">
+<article class="card topo"><div class="card-head"><div><span class="eyebrow">Circular topology · fixed view</span><h3>Clients to Aggregator 0</h3><p>Move the sliders. The diagram updates at once.</p></div><span class="chip ember"><i></i><span id="web-topo-badge">1 malicious</span></span></div><div id="web-design-topology"></div><div class="legend"><span><i class="lg-iris"></i>Honest client</span><span><i style="background:#ff5f6d"></i>Malicious client</span><span><i class="lg-aqua"></i>Aggregator</span></div></article>
+<article class="card"><div class="card-head"><div><span class="eyebrow">Attack window</span><h3 id="web-design-window-title">Rounds 10 to 50</h3></div><span class="chip ember"><i></i>Active</span></div><div id="web-design-timeline"></div></article>
+</div>
 <div class="fields" id="web-design-fields"></div>
 <div class="component-grid" id="web-design-components"></div>
 <label>Ordered defense stages (JSON array of id and params)<textarea id="web-design-defenses" rows="3">[]</textarea></label>
@@ -86,7 +97,7 @@ def build(output):
 <p>Validate and export on your PC using the matching ATIMA Studio version:</p>
 <pre>atima-studio web-plan atima-web-draft.json --workspace workspace --dataset-root /path/to/prepared/data</pre>
 <p>Configure cluster resources locally. No training is started.</p></details>"""
-    study = """<details id="web-study" class="card"><summary>Study Exchange · descriptive summaries</summary>
+    study = """<details class="card aurora-panel" id="web-study"><summary><span class="eyebrow">Study Exchange</span><span class="summary-title">Study Exchange · descriptive summaries</span></summary>
 <p>Export selected-folder results as a deliberately reduced, reviewable summary. Import multiple summary files to compare reported observations side by side. The summaries omit full training provenance, raw files and original run names; they do not establish controlled paired effects or justify pooling seeds across studies.</p>
 <label>Study title<input id="web-study-title" maxlength="120" value="My study"></label>
 <div class="result-actions"><button type="button" id="web-study-prepare">Prepare export preview</button><button type="button" id="web-study-download" disabled>Download reviewed study</button></div>
@@ -101,32 +112,35 @@ def build(output):
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
 <meta name="description" content="Local-first research viewer for federated network intrusion detection experiments.">
 <title>ATIMA Web Studio · Results Explorer</title>
 <link rel="icon" href="./atima-shield-hd.png">
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./web.css">{scripts}
 </head><body class="web-viewer"><a class="skip-link" href="#main-content">Skip to analysis</a>
+<div class="scene" aria-hidden="true">
+  <div class="aurora aurora-a"></div>
+  <div class="aurora aurora-b"></div>
+  <div class="grid-plane"></div>
+  <canvas id="network"></canvas>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+</div>
+<div class="app">
 <header class="web-header"><div class="web-brand">
-<img src="./atima-shield-hd.png" width="38" height="38" alt=""><strong>ATIMA-FL</strong>
-<nav aria-label="Studio"><a href="#results"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-8"/></svg>Results</a><a href="#web-designer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7m4 0h7M3 17h3m4 0h11M10 4h4v6h-4zM6 14h4v6H6z"/></svg>Designer</a><a href="#web-study"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Study Exchange</a></nav></div>
+<span class="brand-mark" aria-hidden="true"><img src="./atima-shield-hd.png" width="36" height="36" alt=""></span>
+<div><strong>ATIMA-FL</strong><small>Web Studio</small></div>
+</div>
+<nav aria-label="Studio"><span class="nav-ind" id="nav-ind" aria-hidden="true"></span><a href="#results"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-8"/></svg><span>Results</span></a><a href="#web-designer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7m4 0h7M3 17h3m4 0h11M10 4h4v6h-4zM6 14h4v6H6z"/></svg><span>Designer</span></a><a href="#web-study"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg><span>Study Exchange</span></a></nav>
 <div class="header-tools"><label>Language<select id="web-language"><option value="en">English</option><option value="it">Italiano</option></select></label>
-<button type="button" class="theme-toggle" id="web-theme">Light mode</button></div></header>
-<main id="main-content"><section class="fl-mast"><div><p class="fl-caption">Web Studio</p>
-<h1>Results Explorer</h1>
-<p>Compare each attack with its No Attack control, seed by seed.</p>
+<button type="button" class="theme-toggle" id="web-theme" aria-label="Light mode" title="Light mode"><span id="theme-symbol" aria-hidden="true">☾</span><span id="theme-label">Light mode</span></button>
+<p class="side-note">Static local-first viewer</p></div></header>
+<main id="main-content"><section class="fl-mast"><div class="mast-copy"><p class="fl-caption">Web Studio</p>
+<h1>Results<br><span>Explorer</span></h1>
+<p class="lede">Compare each attack with its No Attack control, seed by seed.</p>
 <a class="fl-open" href="#local-results-folder">Choose a results folder <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 11v6m-3-3 3 3 3-3"/></svg></a>
-</div><svg class="orbit" viewBox="0 0 480 360" aria-hidden="true">
-<defs>
-<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#b6c8ff"/><stop offset="1" stop-color="#4247ce"/></linearGradient>
-<linearGradient id="edge"><stop stop-color="#262385"/><stop offset="1" stop-color="#7876ed"/></linearGradient>
-<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" opacity=".23"/></pattern>
-<g id="plane"><path d="M-112 0 0 56 112 0V10L0 66 -112 10Z" fill="url(#edge)"/><path d="M-112 0 0 -56 112 0 0 56Z" fill="url(#glass)" stroke="#d7ddff"/><path d="M-84 0 0 -42 84 0 0 42ZM-56 0 0 -28 56 0 0 28ZM-28 0 0 -14 28 0 0 14Z" fill="none" stroke="#edf2ff" opacity=".7"/></g>
-<g id="client"><path d="M-16 0 0 8 16 0V13L0 21 -16 13Z" fill="#4243b1"/><path d="M0 8 16 0V13L0 21Z" fill="#222668"/><path d="M-16 0 0 -8 16 0 0 8Z" fill="#99adff" stroke="#d8dffe"/></g></defs>
-<rect width="480" height="360" fill="url(#dots)"/>
-<g transform="translate(240 178)"><g fill="none" stroke="currentColor" opacity=".4"><ellipse rx="210" ry="107" stroke-dasharray="3 5"/><ellipse rx="174" ry="85"/><path d="M-227 0H227M0 -154V154M-158 -79 158 79M-158 79 158 -79"/></g>
-<use href="#client" x="210" y="-8"/><use href="#client" x="170" y="55"/><use href="#client" x="65" y="94"/><use href="#client" x="-65" y="94"/><use href="#client" x="-170" y="55"/><use href="#client" x="-210" y="-8"/><use href="#client" x="-170" y="-71"/><use href="#client" x="-65" y="-110"/><use href="#client" x="65" y="-110"/><use href="#client" x="170" y="-71"/>
-<use href="#plane" y="46"/><use href="#plane" y="14"/><g class="lift"><use href="#plane" y="-18"/><use href="#plane" y="-50"/>
-<path d="M-23 -61 0 -49 23 -61V-40L0 -28 -23 -40Z" fill="#db472d"/><path d="M-23 -61 0 -73 23 -61 0 -49Z" fill="#ffb28a"/><path d="M0 -49 23 -61V-40L0 -28Z" fill="#ad3022"/></g></g></svg></section>
+<p class="hint"><span class="hint-dot" aria-hidden="true"></span><span>Hover a client node to send an update to the aggregator. Click a node to release a burst. Red nodes are malicious clients.</span></p>
+</div></section>
 <details class="web-privacy"><summary>Files stay on this device</summary>
 <p>Only application files are served. Experiment data is read in this tab. The network illustration is schematic. Recorded summaries do not independently verify experiments. Logits require test_logits.json. Training and authoritative plan validation run locally.</p></details>
 <noscript><p>JavaScript is required to read and analyze local files.</p></noscript>
@@ -134,7 +148,14 @@ def build(output):
 {designer}
 {study}
 <footer class="web-footer">ATIMA-FL · Research software · Static local-first viewer</footer>
-</main></body></html>"""
+</main></div>
+<div class="hud" aria-hidden="true">
+  <div><span>CLIENTS</span><strong id="hud-clients">10</strong></div>
+  <div><span>IN FLIGHT</span><strong id="hud-flight">00</strong></div>
+  <div><span>ROUND</span><strong id="hud-round">046</strong></div>
+</div>
+<div class="tip" id="tip" aria-hidden="true"><i id="tip-dot" class="aqua"></i><span id="tip-text">Client 01 → Aggregator</span></div>
+</body></html>"""
     output.mkdir(parents=True, exist_ok=False)
     for name in ASSETS:
         shutil.copyfile(STATIC / name, output / name)

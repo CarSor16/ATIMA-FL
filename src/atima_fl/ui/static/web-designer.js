@@ -20,7 +20,7 @@ const ATIMAWebDesigner=(()=>{
   }
   function validate(c){
     if(typeof c.name!=="string"||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(c.name))throw Error("Use an ASCII-safe experiment name (1–96 characters)");
-    for(const [key,min,max] of [["seed",0,4294967295],["clients",1,10000],["servers",1,c.clients],["rounds",1,50],["local_epochs",1,1000],["batch_size",1,1000000],["input_dim",1,1000000],["num_classes",2,100],["attack_start",1,c.rounds],["attack_end",c.attack_start,c.rounds]]){
+    for(const [key,min,max] of [["seed",0,4294967295],["clients",1,10000],["servers",1,c.clients],["rounds",1,250],["local_epochs",1,1000],["batch_size",1,1000000],["input_dim",1,1000000],["num_classes",2,100],["attack_start",1,c.rounds],["attack_end",c.attack_start,c.rounds]]){
       if(!Number.isSafeInteger(c[key])||c[key]<min||c[key]>max)throw Error("Invalid "+key);
     }
     if(!finite(c.learning_rate)||c.learning_rate<=0)throw Error("Invalid learning rate");
@@ -120,4 +120,83 @@ function setupWebDesigner(){
     }catch(error){status.textContent=error.message;}
   });
   refreshAxes();
+  setupVisuals();
+  function setupVisuals(){
+    const topo=$("web-design-topology"),timeline=$("web-design-timeline"),badge=$("web-topo-badge"),winTitle=$("web-design-window-title");
+    if(!topo||!timeline)return;
+    const TAU=Math.PI*2;
+    const idsInput=$("web-design-malicious");
+    const sliderMap=[["clients","web-slider-clients","web-out-clients"],["rounds","web-slider-rounds","web-out-rounds"],["attack_start","web-slider-start","web-out-start"],["attack_end","web-slider-end","web-out-end"]];
+    const malSlider=$("web-slider-malicious"),malOut=$("web-out-malicious");
+    function paint(input){const min=Number(input.min),max=Number(input.max),v=Number(input.value);input.style.setProperty("--pct",(max>min?((v-min)/(max-min))*100:0).toFixed(1)+"%");}
+    function setOut(el,v){const t=String(v);if(el.textContent!==t){el.textContent=t;el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");}}
+    function num(key,fallback){const raw=controls.get(key).value;if(raw==="")return fallback;const v=Number(raw);return Number.isFinite(v)?Math.round(v):fallback;}
+    function maliciousIds(){return (idsInput.value||"").split(",").map(s=>s.trim()).filter(Boolean).map(Number).filter(n=>Number.isInteger(n)&&n>=0);}
+    function renderTopology(total,malIds,rounds){
+      const shown=Math.min(total,24),cx=280,cy=170,R=118;
+      const r=shown<=6?12:shown<=10?10:shown<=16?8.5:7;
+      const malSet=new Set(malIds.filter(i=>i<total));
+      const links=[],nodes=[];
+      for(let i=0;i<shown;i++){
+        const a=-Math.PI/2+(i*TAU)/shown,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),bad=malSet.has(i);
+        const col=bad?"#ff5f6d":(i%3===0?"#8c82ff":"#4fe0c8");
+        links.push(`<path class="link${bad?" link-bad":""}" d="M${x.toFixed(1)} ${y.toFixed(1)} L${cx} ${cy}" stroke="${col}" stroke-dasharray="3 5"/>`);
+        nodes.push(`<g class="${bad?"pulse":""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+5).toFixed(1)}" fill="${bad?"rgba(255,95,109,.16)":"transparent"}"/><circle class="node${bad?" node-bad":""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${bad?"#2a0f18":"#0b0e1f"}" stroke="${col}"/><text x="${x.toFixed(1)}" y="${(y+3.2).toFixed(1)}" text-anchor="middle" style="font-size:${Math.max(7,r*0.95).toFixed(1)}px;fill:${bad?"#ffd6d9":"#e9ecff"};font-weight:700">${i}</text></g>`);
+      }
+      const malCount=malSet.size;
+      topo.innerHTML=`<svg viewBox="0 0 560 340" role="img" aria-label="Circular topology: ${total} clients evenly spaced around Aggregator 0, ${malCount} malicious">
+        <defs><radialGradient id="g-topo-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8c82ff" stop-opacity=".45"/><stop offset="1" stop-color="#8c82ff" stop-opacity="0"/></radialGradient><linearGradient id="g-topo-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b80ff"/><stop offset=".55" stop-color="#5848dd"/><stop offset="1" stop-color="#2c2b7f"/></linearGradient></defs>
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(160,170,255,.16)" stroke-dasharray="2 7"/>
+        <circle cx="${cx}" cy="${cy}" r="78" fill="url(#g-topo-glow)"/>
+        ${links.join("")}${nodes.join("")}
+        <g transform="translate(${cx} ${cy})"><circle class="ring" r="46" fill="none" stroke="rgba(79,224,200,.4)" stroke-dasharray="4 9"/><circle class="ring-rev" r="58" fill="none" stroke="rgba(140,130,255,.35)" stroke-dasharray="2 7"/><path d="M0 -30 L26 -15 L26 15 L0 30 L-26 15 L-26 -15 Z" fill="url(#g-topo-core)" stroke="rgba(226,222,255,.9)" stroke-width="1.4"/><path d="M0 -19 L16 -10 L16 10 L0 19 L-16 10 L-16 -10 Z" fill="none" stroke="rgba(226,222,255,.35)"/><path d="M-10 -5 L0 1 L10 -5 M-10 2 L0 8 L10 2" fill="none" stroke="#f4f6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <text x="${cx}" y="${cy+74}" text-anchor="middle" style="fill:#4fe0c8;font-weight:700">ROUND ${String(rounds).padStart(3,"0")}</text>
+      </svg>`;
+      if(badge)badge.textContent=malCount+" malicious";
+    }
+    function renderTimeline(rounds,start,end){
+      const x0=24,x1=496,w=x1-x0,X=r=>rounds<=1?x0:x0+((r-1)/(rounds-1))*w,xs=X(start),xe=X(end);
+      const ticks=[...new Set([1,Math.round(1+(rounds-1)*0.25),Math.round(1+(rounds-1)*0.5),Math.round(1+(rounds-1)*0.75),rounds])];
+      const tickMarks=ticks.map(r=>`<line x1="${X(r).toFixed(1)}" y1="58" x2="${X(r).toFixed(1)}" y2="66" stroke="rgba(160,170,255,.35)"/>`+(r===start||r===end?"":`<text x="${X(r).toFixed(1)}" y="82" text-anchor="middle">${r}</text>`)).join("");
+      const winW=Math.max(8,xe-xs);
+      timeline.innerHTML=`<svg class="timeline" viewBox="0 0 520 104" role="img" aria-label="Attack window timeline: active from round ${start} to round ${end} of ${rounds}">
+        <defs><linearGradient id="g-window" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a6c"/><stop offset="1" stop-color="#d95b2e"/></linearGradient></defs>
+        <rect x="${x0}" y="28" width="${w}" height="22" rx="8" fill="rgba(140,130,255,.12)" stroke="rgba(160,170,255,.22)"/>
+        <rect x="${xs.toFixed(1)}" y="28" width="${winW.toFixed(1)}" height="22" rx="8" fill="url(#g-window)"/>
+        ${tickMarks}
+        <text x="${xs.toFixed(1)}" y="82" text-anchor="middle" style="fill:#ff9a6c;font-weight:700">${start}</text><text x="${xe.toFixed(1)}" y="82" text-anchor="middle" style="fill:#ff9a6c;font-weight:700">${end}</text>
+        <text x="${x0}" y="16">Clean rounds</text><text x="${((xs+xe)/2).toFixed(1)}" y="16" text-anchor="middle" style="fill:#ff9a6c;font-weight:700">Attack active</text><text x="${x1}" y="16" text-anchor="end">Final round</text>
+      </svg>`;
+      if(winTitle)winTitle.textContent="Rounds "+start+" to "+end;
+    }
+    function syncVisuals(){
+      const total=Math.max(1,Math.min(10000,num("clients",10)));
+      const rounds=Math.max(1,Math.min(250,num("rounds",50)));
+      const start=Math.max(1,Math.min(rounds,num("attack_start",1)));
+      const end=Math.max(start,Math.min(rounds,num("attack_end",rounds)));
+      const startRaw=controls.get("attack_start").value,endRaw=controls.get("attack_end").value;
+      if(startRaw!==""&&Number(startRaw)!==start)controls.get("attack_start").value=String(start);
+      if(endRaw!==""&&Number(endRaw)!==end)controls.get("attack_end").value=String(end);
+      const malIds=maliciousIds(),malCount=Math.min(total,new Set(malIds.filter(i=>i<total)).size);
+      for(const [key,sliderId,outId] of sliderMap){
+        const slider=$(sliderId),out=$(outId),value=key==="clients"?total:key==="rounds"?rounds:key==="attack_start"?start:end;
+        if(key==="rounds")slider.max="250";
+        if(key==="attack_start")slider.max=String(rounds);
+        if(key==="attack_end"){slider.min=String(start);slider.max=String(rounds);}
+        slider.value=String(Math.min(Number(slider.max),Math.max(Number(slider.min),value)));
+        paint(slider);setOut(out,value);
+      }
+      malSlider.max=String(Math.min(100,total));malSlider.value=String(Math.min(Number(malSlider.max),malCount));paint(malSlider);setOut(malOut,malCount);
+      renderTopology(total,malIds,rounds);
+      renderTimeline(rounds,start,end);
+    }
+    for(const [key,sliderId] of sliderMap){
+      const slider=$(sliderId),input=controls.get(key);
+      slider.addEventListener("input",()=>{input.value=slider.value;syncVisuals();});
+      input.addEventListener("input",syncVisuals);
+    }
+    malSlider.addEventListener("input",()=>{const n=Number(malSlider.value);idsInput.value=Array.from({length:n},(_,i)=>i).join(",");syncVisuals();});
+    idsInput.addEventListener("input",syncVisuals);
+    syncVisuals();
+  }
 }

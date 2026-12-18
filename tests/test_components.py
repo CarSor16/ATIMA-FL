@@ -115,7 +115,7 @@ def test_one_file_discovery_removal_and_duplicate(tmp_path):
 @pytest.mark.parametrize(
     "values",
     [
-        {"rounds": 51},
+        {"rounds": 251},
         {"rounds": 0},
         {"seed": True},
         {"attack": "sign_flip", "rounds": 2, "attack_start": 3},

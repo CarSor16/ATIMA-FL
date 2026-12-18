@@ -352,7 +352,7 @@ const UI_TRANSLATIONS = {
   "Results · path on the execution machine": "Risultati · percorso sulla macchina di esecuzione",
   "Total clients": "Client totali",
   "Aggregation servers": "Server di aggregazione",
-  "Rounds · maximum 50": "Round · massimo 50",
+  "Rounds · maximum 250": "Round · massimo 250",
   "Local epochs": "Epoche locali",
   "Model and learning": "Modello e apprendimento",
   "Architecture, optimizer, loss and metrics.": "Architettura, ottimizzatore, loss e metriche.",
@@ -439,7 +439,18 @@ const UI_TRANSLATIONS = {
   "Malicious client count must be between 1 and the total clients.": "Il numero di client malevoli deve essere tra 1 e i client totali.",
   "Minimum early stopping rounds exceed the cap; the run will finish at the cap.": "Il minimo per early stopping supera il cap: il run terminerà al cap.",
   "A completed, paired clean baseline is required before launch.": "Prima del lancio serve una baseline clean completata e abbinata.",
-  "ALIE: the automatic z bound is zero or negative; a null effect is not evidence of robustness.": "ALIE: il limite automatico z è zero o negativo; non interpretare un effetto nullo come robustezza."
+  "ALIE: the automatic z bound is zero or negative; a null effect is not evidence of robustness.": "ALIE: il limite automatico z è zero o negativo; non interpretare un effetto nullo come robustezza.",
+  "Static local-first viewer": "Visualizzatore statico local-first",
+  "Hover a client node to send an update to the aggregator. Click a node to release a burst. Red nodes are malicious clients.": "Passa sopra un nodo client per inviare un aggiornamento all’aggregatore. Clicca un nodo per inviare una raffica. I nodi rossi sono client malevoli.",
+  "Circular topology · fixed view": "Topologia circolare · vista fissa",
+  "Clients to Aggregator 0": "Client verso Aggregatore 0",
+  "Move the sliders. The diagram updates at once.": "Muovi gli slider. Il diagramma si aggiorna subito.",
+  "Honest client": "Client onesto",
+  "Malicious client": "Client malevolo",
+  "Aggregator": "Aggregatore",
+  "Web Designer": "Progettazione Web",
+  "Experiment Designer · draft profiles": "Progettazione esperimenti · profili bozza",
+  "Study Exchange · descriptive summaries": "Scambio studi · riepiloghi descrittivi"
 };
 const UI_REVERSE = Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en,it])=>[it,en]));
 let currentLanguage="en";

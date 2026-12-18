@@ -108,8 +108,8 @@ class ExperimentConfig:
             or min(self.clients, self.local_epochs, self.batch_size, self.input_dim) < 1
         ):
             raise ValueError("Invalid seed/training dimensions")
-        if self.num_classes < 2 or not 1 <= self.rounds <= 50:
-            raise ValueError("Classification requires >=2 classes; experiments allow 1..50 rounds")
+        if self.num_classes < 2 or not 1 <= self.rounds <= 250:
+            raise ValueError("Classification requires >=2 classes; experiments allow 1..250 rounds")
         if not 1 <= self.servers <= self.clients:
             raise ValueError("Aggregation server count must be between 1 and total clients")
         if self.server_execution not in {"processes", "slurm_nodes"}:
@@ -157,8 +157,8 @@ class ExperimentConfig:
             raise ValueError("Malicious client IDs must be valid logical integers")
         if len(set(self.malicious_clients)) != len(self.malicious_clients):
             raise ValueError("Duplicate malicious client IDs")
-        if not 1 <= self.attack_start <= self.attack_end <= 50:
-            raise ValueError("Attack window must be within 1..50")
+        if not 1 <= self.attack_start <= self.attack_end <= 250:
+            raise ValueError("Attack window must be within 1..250")
         if self.attack != "none" and not self.malicious_clients:
             raise ValueError("An attack requires malicious clients")
         if self.attack != "none" and self.attack_start > self.rounds:

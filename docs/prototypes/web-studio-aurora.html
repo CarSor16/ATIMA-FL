@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-view="results">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>ATIMA Web Studio · Prototype</title>
+<style>
+  :root{
+    --bg:#070915;
+    --panel:rgba(13,16,36,.62);
+    --panel-solid:#10142a;
+    --surface:rgba(18,21,44,.78);
+    --surface-2:rgba(26,30,58,.72);
+    --surface-3:rgba(9,12,27,.82);
+    --line:rgba(160,170,255,.16);
+    --line-strong:rgba(160,170,255,.30);
+    --ink:#f4f6ff;
+    --muted:#aeb7d6;
+    --faint:#7f89ac;
+    --iris:#8c82ff;
+    --iris-deep:#5b4be0;
+    --iris-soft:rgba(140,130,255,.14);
+    --aqua:#4fe0c8;
+    --aqua-deep:#0e8f86;
+    --aqua-soft:rgba(79,224,200,.12);
+    --ember:#ff9a6c;
+    --ember-deep:#d95b2e;
+    --ember-soft:rgba(255,154,108,.13);
+    --shadow:0 24px 60px -30px rgba(0,0,0,.85);
+    --slab:rgba(8,10,24,.92);
+    --slab-edge:rgba(160,170,255,.22);
+    --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  html[data-theme="light"]{
+    --bg:#f1f0ea;
+    --panel:rgba(255,255,255,.78);
+    --panel-solid:#ffffff;
+    --surface:rgba(255,255,255,.86);
+    --surface-2:rgba(244,243,238,.92);
+    --surface-3:rgba(238,237,231,.9);
+    --line:rgba(22,24,43,.12);
+    --line-strong:rgba(22,24,43,.24);
+    --ink:#16182b;
+    --muted:#4f566e;
+    --faint:#6f7690;
+    --iris:#5b4be0;
+    --iris-deep:#4a3bc9;
+    --iris-soft:rgba(91,75,224,.10);
+    --aqua:#0b8078;
+    --aqua-deep:#0b746d;
+    --aqua-soft:rgba(14,143,134,.10);
+    --ember:#d0521f;
+    --ember-deep:#b8431a;
+    --ember-soft:rgba(217,91,46,.10);
+    --shadow:0 24px 60px -36px rgba(40,38,70,.35);
+    --slab:rgba(214,212,202,.95);
+    --slab-edge:rgba(22,24,43,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+  }
+  button,input,select,textarea{font-family:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--aqua);outline-offset:2px;border-radius:6px}
+
+  /* ---------- layered backdrop ---------- */
+  .scene{position:absolute;inset:0 0 auto 0;height:100vh;min-height:620px;overflow:hidden;z-index:0;isolation:isolate;background:
+    radial-gradient(ellipse 90% 80% at 64% 42%,#0d1028 0%,#070915 62%,#05060f 100%);}
+  html[data-theme="light"] .scene{background:
+    radial-gradient(ellipse 90% 80% at 64% 42%,#faf9f5 0%,#f1f0ea 60%,#e6e4dc 100%);}
+  .aurora{position:absolute;inset:-30%;pointer-events:none;will-change:transform;transform:translate3d(0,0,0);opacity:.78}
+  .aurora-a{background:
+      radial-gradient(34% 42% at 70% 24%,rgba(106,90,255,.52) 0%,rgba(106,90,255,0) 64%),
+      radial-gradient(28% 36% at 20% 30%,rgba(26,190,170,.26) 0%,rgba(26,190,170,0) 62%),
+      radial-gradient(30% 36% at 52% 90%,rgba(255,126,82,.18) 0%,rgba(255,126,82,0) 60%),
+      radial-gradient(24% 30% at 90% 76%,rgba(80,94,255,.24) 0%,rgba(80,94,255,0) 64%);
+    filter:blur(30px) saturate(1.12);animation:drift-a 28s cubic-bezier(.45,0,.55,1) infinite alternate;}
+  html[data-theme="light"] .aurora-a{opacity:.42}
+  .aurora-b{background:
+      radial-gradient(26% 32% at 88% 16%,rgba(79,224,200,.15) 0%,rgba(79,224,200,0) 62%),
+      radial-gradient(34% 40% at 42% 64%,rgba(88,74,224,.26) 0%,rgba(88,74,224,0) 66%),
+      radial-gradient(22% 28% at 10% 84%,rgba(255,154,108,.12) 0%,rgba(255,154,108,0) 62%);
+    filter:blur(42px) saturate(1.05);animation:drift-b 38s cubic-bezier(.45,0,.55,1) infinite alternate;}
+  html[data-theme="light"] .aurora-b{opacity:.35}
+  @keyframes drift-a{0%{transform:translate3d(-2.5%,-1.5%,0) scale(1)}50%{transform:translate3d(1.5%,2%,0) scale(1.04)}100%{transform:translate3d(3%,-2%,0) scale(1.02)}}
+  @keyframes drift-b{0%{transform:translate3d(2.5%,1%,0) scale(1.03)}50%{transform:translate3d(-2%,-2%,0) scale(1)}100%{transform:translate3d(-3.5%,2.5%,0) scale(1.05)}}
+  .grid-plane{position:absolute;left:-25%;right:-25%;bottom:-22%;height:68%;pointer-events:none;
+    background-image:linear-gradient(rgba(150,164,255,.24) 1px,transparent 1px),linear-gradient(90deg,rgba(150,164,255,.24) 1px,transparent 1px);
+    background-size:58px 58px;transform:perspective(760px) rotateX(64deg);transform-origin:50% 100%;
+    -webkit-mask-image:radial-gradient(ellipse 66% 92% at 68% 100%,#000 0%,rgba(0,0,0,.5) 38%,transparent 78%);
+    mask-image:radial-gradient(ellipse 66% 92% at 68% 100%,#000 0%,rgba(0,0,0,.5) 38%,transparent 78%);
+    opacity:.45;animation:grid-flow 16s linear infinite;}
+  html[data-theme="light"] .grid-plane{opacity:.32;background-image:linear-gradient(rgba(60,56,130,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(60,56,130,.20) 1px,transparent 1px)}
+  @keyframes grid-flow{from{background-position:0 0,0 0}to{background-position:0 58px,58px 0}}
+  #network{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transition:opacity .5s ease;opacity:.82}
+  html[data-view="designer"] #network{opacity:.2}
+  html[data-view="study"] #network{opacity:.28}
+  html[data-theme="light"] #network{opacity:.5}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+    background-size:180px 180px;}
+  .vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 88% 82% at 64% 46%,transparent 34%,rgba(4,5,12,.5) 100%),linear-gradient(to bottom,transparent 74%,rgba(4,5,12,.5) 100%);}
+  html[data-theme="light"] .vignette{background:radial-gradient(ellipse 90% 84% at 64% 46%,transparent 42%,rgba(160,155,140,.22) 100%)}
+
+  /* ---------- app shell ---------- */
+  .app{position:relative;z-index:5;display:flex;min-height:100vh}
+  .side{
+    position:fixed;inset:0 auto 0 0;width:236px;z-index:20;display:flex;flex-direction:column;gap:28px;
+    padding:26px 16px 22px;background:linear-gradient(180deg,rgba(19,20,52,.86),rgba(8,10,24,.88));
+    border-right:1px solid var(--line);backdrop-filter:blur(18px);
+  }
+  html[data-theme="light"] .side{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(246,245,241,.9));}
+  .brand{display:flex;align-items:center;gap:12px;padding:0 6px}
+  .brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(140deg,var(--iris-deep),#2f8b93);
+    box-shadow:0 0 24px rgba(111,97,255,.45),inset 0 0 0 1px rgba(255,255,255,.25);}
+  .brand-mark svg{width:20px;height:20px}
+  .brand strong{font-size:18px;letter-spacing:.03em}
+  .brand small{display:block;margin-top:3px;font:600 9.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .nav{position:relative;display:flex;flex-direction:column;gap:6px}
+  .nav-ind{position:absolute;left:0;top:0;width:100%;height:44px;border-radius:10px;z-index:0;pointer-events:none;
+    background:linear-gradient(120deg,rgba(91,75,224,.72),rgba(79,224,200,.16));
+    box-shadow:inset 0 0 0 1px rgba(170,162,255,.42),0 10px 26px -14px rgba(91,75,224,.95);
+    transition:transform .46s cubic-bezier(.22,1,.36,1),width .46s cubic-bezier(.22,1,.36,1),height .46s cubic-bezier(.22,1,.36,1);}
+  html[data-theme="light"] .nav-ind{background:linear-gradient(120deg,rgba(91,75,224,.16),rgba(14,143,134,.12));box-shadow:inset 0 0 0 1px rgba(91,75,224,.35),0 10px 22px -16px rgba(91,75,224,.7)}
+  .nav button{position:relative;z-index:1;display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:10px 12px;
+    border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;text-align:left;transition:color .25s ease}
+  .nav button svg{width:18px;height:18px;flex:none}
+  .nav button:hover{color:var(--ink)}
+  .nav button[aria-current="page"]{color:#fff}
+  html[data-theme="light"] .nav button[aria-current="page"]{color:#1c1a4a}
+  .nav button[aria-current="page"] svg{color:var(--aqua)}
+  html[data-theme="light"] .nav button[aria-current="page"] svg{color:var(--aqua)}
+  .side-tools{margin-top:auto;display:grid;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+  .side-tools button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border-radius:9px;border:1px solid var(--line-strong);
+    background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;transition:border-color .2s,background .2s}
+  .side-tools button:hover{border-color:var(--iris);background:var(--iris-soft)}
+  .side-note{font-size:11px;color:var(--faint);text-align:center;line-height:1.45}
+  .main{flex:1;min-width:0;margin-left:236px;padding:clamp(22px,3vw,44px) clamp(18px,3.4vw,52px) 28px;display:flex;flex-direction:column;min-height:100vh}
+  .view{display:none;flex:1}
+  .view.active{display:block;animation:viewIn .5s cubic-bezier(.22,1,.36,1) both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  /* ---------- shared pieces ---------- */
+  .kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 16px;font:700 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--aqua)}
+  .kicker:before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--aqua),transparent)}
+  .eyebrow{font:700 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--aqua)}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);font:600 10px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+  .chip.aqua{border-color:rgba(79,224,200,.4);color:var(--aqua);background:var(--aqua-soft)}
+  .chip.iris{border-color:rgba(140,130,255,.42);color:var(--iris);background:var(--iris-soft)}
+  .chip.ember{border-color:rgba(255,154,108,.4);color:var(--ember);background:var(--ember-soft)}
+  .chip i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+  .card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;backdrop-filter:blur(16px);min-width:0;
+    transform:perspective(1600px) rotateX(1.3deg);transform-origin:50% 0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 13px 0 -3px var(--slab),0 34px 56px -28px rgba(0,0,0,.9);
+    transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s ease,border-color .3s ease;}
+  .card:hover{transform:perspective(1600px) rotateX(.35deg) translateY(-3px);border-color:var(--line-strong);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 0 -3px var(--slab),0 40px 60px -28px rgba(0,0,0,.95)}
+  html[data-theme="light"] .card{box-shadow:inset 0 1px 0 #fff,0 13px 0 -3px var(--slab),0 30px 46px -30px rgba(40,38,70,.45)}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .card-head h3{margin:4px 0 0;font-size:17px;letter-spacing:-.01em;font-weight:650}
+  .card-head p{margin:5px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5;max-width:56ch}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11.5px;color:var(--muted);font-weight:600}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i{width:9px;height:9px;border-radius:3px;display:block}
+  .lg-iris{background:var(--iris)}.lg-aqua{background:var(--aqua)}.lg-ember{background:var(--ember)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:0 20px;border-radius:11px;border:1px solid transparent;
+    font-size:14px;font-weight:650;text-decoration:none;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;pointer-events:auto}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn.primary{color:#fff;background:linear-gradient(135deg,#6a5cf2,#4a3ec9 62%,#3a30a8);box-shadow:0 14px 34px -14px rgba(91,75,224,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn.primary:hover{transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 20px 40px -14px rgba(91,75,224,.95),inset 0 1px 0 rgba(255,255,255,.3)}
+  .btn.secondary{background:var(--surface-2);border-color:var(--line-strong);color:var(--ink)}
+  .btn.secondary:hover{border-color:var(--iris);color:var(--iris)}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+  .btn.ghost:hover{color:var(--ink);border-color:var(--line-strong)}
+  .btn.sm{min-height:38px;padding:0 14px;font-size:12.5px;border-radius:9px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .field{display:grid;gap:6px;min-width:0}
+  .field label,.field .lbl{font-size:11px;font-weight:650;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+  .field input,.field select,.field textarea{width:100%;min-height:40px;padding:9px 12px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface-3);color:var(--ink);font-size:13.5px;transition:border-color .2s,box-shadow .2s}
+  .field textarea{min-height:84px;resize:vertical;font:12.5px/1.55 var(--mono)}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:var(--iris);box-shadow:0 0 0 3px var(--iris-soft)}
+  .mono{font-family:var(--mono)}
+  pre.code{margin:12px 0 0;padding:13px 15px;border-radius:11px;border:1px solid var(--line);background:var(--surface-3);color:var(--muted);font:12px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+  .helper{margin:10px 0 0;color:var(--faint);font-size:12.5px;line-height:1.55}
+
+  /* sliders */
+  .slider{display:grid;gap:7px;min-width:0;align-content:start}
+  .slider .s-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .slider label{font-size:11px;font-weight:650;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+  .slider output{font:700 12px/1 var(--mono);color:var(--ink);padding:4px 8px;border-radius:6px;background:var(--iris-soft);border:1px solid var(--line-strong);min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+  .slider output.bump{animation:pop .24s cubic-bezier(.22,1,.36,1)}
+  @keyframes pop{50%{transform:scale(1.14)}}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;background:transparent;cursor:pointer;--fill:var(--iris);--glow:rgba(140,130,255,.55);--ring:rgba(140,130,255,.16)}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;border:1px solid var(--line);background:linear-gradient(90deg,var(--fill) 0%,var(--fill) var(--pct,50%),var(--surface-3) var(--pct,50%),var(--surface-3) 100%)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:999px;border:1px solid var(--line);background:var(--surface-3)}
+  input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--fill)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--panel-solid);border:2px solid var(--fill);box-shadow:0 0 0 4px var(--ring),0 0 14px var(--glow);transition:transform .18s ease,box-shadow .18s ease}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel-solid);border:2px solid var(--fill);box-shadow:0 0 0 4px var(--ring),0 0 14px var(--glow)}
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.14)}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.24);box-shadow:0 0 0 6px var(--ring),0 0 22px var(--glow)}
+  input[type=range]:focus-visible{outline:none}
+  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--aqua-soft),0 0 0 2px var(--aqua)}
+  .slider.ember output{background:var(--ember-soft);color:var(--ember)}
+
+  /* highlighted code */
+  pre.code.hl{line-height:1.8}
+  .code .p{color:var(--iris);font-weight:700}
+  .code .k{color:var(--aqua)}
+  .code .v{color:var(--ember)}
+  .code .c{color:var(--faint)}
+  .code .s{color:var(--ink)}
+  .code-panel{margin-top:2px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface-3);font:12.5px/1.7 var(--mono);overflow-x:auto}
+  .code-panel .row{display:flex;flex-wrap:wrap;gap:7px;align-items:baseline;padding:4px 0}
+  .code-panel .row + .row{border-top:1px dashed var(--line)}
+  .code-panel .idx{color:var(--faint);font-size:10.5px;margin-right:4px}
+  .code-panel .key{color:var(--aqua)}
+  .code-panel .val{color:var(--ember)}
+  .code-panel .op{color:var(--faint)}
+  .code-panel .tag{color:var(--iris)}
+  .code-panel .str{color:var(--ink)}
+
+  /* ---------- results view ---------- */
+  .mast{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:clamp(330px,48vh,500px);padding:8px 0 20px}
+  .mast-copy{max-width:560px}
+  .mast h1{margin:0 0 18px;font-size:clamp(50px,6.4vw,92px);line-height:.95;letter-spacing:-.05em;font-weight:700;text-wrap:balance;text-shadow:0 10px 60px rgba(5,6,18,.5)}
+  html[data-theme="light"] .mast h1{text-shadow:none}
+  .mast h1 span{background:linear-gradient(100deg,#d9d5ff 0%,#8c82ff 42%,#4fe0c8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  html[data-theme="light"] .mast h1 span{background:linear-gradient(100deg,#4a3bc9 0%,#5b4be0 45%,#0b8078 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .mast .lede{margin:0 0 26px;max-width:38ch;color:var(--muted);font-size:clamp(16px,1.3vw,18.5px);line-height:1.55;text-wrap:pretty}
+  .hint{display:flex;align-items:flex-start;gap:10px;margin:24px 0 0;max-width:46ch;color:var(--faint);font-size:12.5px;line-height:1.55}
+  .hint-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex:none;background:var(--aqua);box-shadow:0 0 0 4px rgba(79,224,200,.14),0 0 14px rgba(79,224,200,.75);animation:pulse-dot 2.2s ease-in-out infinite}
+  @keyframes pulse-dot{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+  .hint kbd{font:600 11px var(--mono);color:var(--ink);background:var(--iris-soft);border:1px solid var(--line-strong);border-radius:5px;padding:1px 5px}
+  .privacy{margin:0 0 20px;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);font-size:13px;color:var(--muted)}
+  .privacy summary{cursor:pointer;font-weight:650;color:var(--ink);display:flex;align-items:center;gap:8px;list-style:none}
+  .privacy summary::-webkit-details-marker{display:none}
+  .privacy summary:before{content:"";width:7px;height:7px;border-radius:2px;transform:rotate(45deg);border-right:2px solid var(--aqua);border-bottom:2px solid var(--aqua);transition:transform .2s}
+  .privacy[open] summary:before{transform:rotate(-135deg) translateY(-1px)}
+  .privacy p{margin:9px 0 0;line-height:1.6;max-width:96ch}
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .tile{position:relative;overflow:hidden;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(14px);min-width:0;
+    transform:perspective(1200px) rotateX(1.6deg);transform-origin:50% 0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 9px 0 -3px var(--slab),0 26px 40px -26px rgba(0,0,0,.85)}
+  .tile:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent,var(--iris))}
+  .tile .t-k{font:700 9.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .tile .t-v{margin-top:9px;font-size:clamp(22px,2.4vw,30px);font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--accent,var(--iris))}
+  .tile .t-s{margin-top:7px;font-size:11.5px;color:var(--muted)}
+  .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .chart-box svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart-box text{font:11px system-ui,sans-serif;fill:var(--faint)}
+  .chart-box .lbl{fill:var(--muted);font-weight:600}
+  .chart-box .grid{stroke:var(--line);stroke-width:1}
+  .chart-box .axis{stroke:var(--line-strong);stroke-width:1}
+  .bar{transform-box:fill-box;transform-origin:center bottom}
+  .view.active .bar{animation:barUp .8s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0s)}
+  @keyframes barUp{from{transform:scaleY(0);opacity:.2}to{transform:scaleY(1);opacity:1}}
+  .bar-clean{fill:url(#g-clean)}
+  .bar-attack{fill:url(#g-attack)}
+  .bar-aqua{fill:url(#g-aqua)}
+  .hline{transform-box:fill-box;transform-origin:center bottom}
+  .view.active .hround{animation:barUp .7s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0s)}
+  .line-clean{fill:none;stroke:var(--iris);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .line-attack{fill:none;stroke:var(--ember);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .view.active .line-anim{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);animation:draw 1.5s .15s cubic-bezier(.4,0,.2,1) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .dot{stroke-width:2}
+  .dot-clean{fill:var(--panel-solid);stroke:var(--iris)}
+  .dot-attack{fill:var(--panel-solid);stroke:var(--ember)}
+
+  /* ---------- page heads ---------- */
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px;padding-top:4px}
+  .page-head h2{margin:8px 0 8px;font-size:clamp(32px,3.8vw,48px);line-height:1.02;letter-spacing:-.04em;font-weight:700}
+  .page-head p{margin:0;max-width:72ch;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .two-col{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;align-items:start}
+
+  /* ---------- designer ---------- */
+  .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .form-grid .span-2{grid-column:span 2}
+  .form-grid .span-3{grid-column:span 3}
+  .comp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .comp{padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);min-width:0}
+  .comp .c-k{font:700 9px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--accent,var(--iris))}
+  .comp strong{display:block;margin-top:6px;font-size:13.5px;font-weight:650}
+  .comp small{display:block;margin-top:2px;color:var(--faint);font-size:11.5px}
+  .timeline{width:100%;height:auto;display:block;margin-top:4px}
+  .timeline text{font:11px system-ui,sans-serif;fill:var(--faint)}
+  .pipe{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .stage{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink)}
+  .stage i{width:7px;height:7px;border-radius:2px;background:var(--aqua);box-shadow:0 0 8px rgba(79,224,200,.7)}
+  .stage.alt i{background:var(--iris);box-shadow:0 0 8px rgba(140,130,255,.7)}
+  .pipe-arrow{color:var(--faint);font-size:12px}
+  .sweep svg{display:block;width:100%;height:auto}
+  .sweep text{font:11px system-ui,sans-serif;fill:var(--faint)}
+  .sweep .lbl{fill:var(--iris);font-weight:700}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;color:var(--muted)}
+  .switch{position:relative;width:38px;height:22px;border-radius:999px;background:var(--surface-3);border:1px solid var(--line-strong);flex:none;transition:background .2s}
+  .switch:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--faint);transition:transform .25s cubic-bezier(.22,1,.36,1),background .2s}
+  .switch.on{background:var(--aqua-soft);border-color:var(--aqua)}
+  .switch.on:after{transform:translateX(16px);background:var(--aqua)}
+
+  /* ---------- study ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  .step{padding:15px 16px;border-radius:13px;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(14px);
+    transform:perspective(1200px) rotateX(1.6deg);transform-origin:50% 0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 9px 0 -3px var(--slab),0 24px 36px -26px rgba(0,0,0,.85)
+  .step b{display:block;margin-bottom:6px;font:700 10px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+  .step span{font-size:12.5px;color:var(--muted);line-height:1.5}
+  table.data{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+  table.data th{padding:8px 10px;text-align:right;font-weight:600;color:var(--faint);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line-strong)}
+  table.data td{padding:10px;text-align:right;border-bottom:1px solid var(--line);color:var(--ink);white-space:nowrap}
+  table.data th:first-child,table.data td:first-child{text-align:left}
+  table.data tr:last-child td{border-bottom:0}
+  .delta-neg{color:var(--ember);font-weight:650}
+  .delta-pos{color:var(--aqua);font-weight:650}
+  .study-chart text{font:11px system-ui,sans-serif;fill:var(--faint)}
+  .study-chart .lbl{fill:var(--muted);font-weight:600}
+  .study-chart .grid{stroke:var(--line);stroke-width:1}
+  .study-chart .axis{stroke:var(--line-strong);stroke-width:1}
+  .topo svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+  .topo text{font:10px var(--mono);fill:var(--faint)}
+  .topo .t-name{font:700 10px var(--mono);fill:var(--muted);letter-spacing:.08em}
+  .topo .t-bad{fill:#ff7a85;font-weight:700}
+  .topo .link{fill:none;stroke-width:1.2;opacity:.55;stroke-dasharray:3 5;animation:topoFlow 1.8s linear infinite}
+  .topo .link-bad{stroke:#ff5f6d;opacity:.85;animation-duration:1.2s}
+  @keyframes topoFlow{to{stroke-dashoffset:-16}}
+  .topo .node{stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:topoNode 3.4s ease-in-out infinite}
+  .topo .node-bad{stroke:#ff5f6d;fill:#2a0f18}
+  .topo .pulse{animation:topoPulse 2.6s ease-in-out infinite}
+  .topo .ring{transform-box:fill-box;transform-origin:center;animation:topoSpin 22s linear infinite}
+  .topo .ring-rev{transform-box:fill-box;transform-origin:center;animation:topoSpin 16s linear infinite reverse}
+  @keyframes topoPulse{0%,100%{opacity:.35}50%{opacity:.95}}
+  @keyframes topoNode{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @keyframes topoSpin{to{transform:rotate(360deg)}}
+  .study-chart .hclean,.study-chart .hattack{transform-box:fill-box;transform-origin:left center}
+  .view.active .study-chart .hclean,.view.active .study-chart .hattack{animation:barRight .8s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0s)}
+  @keyframes barRight{from{transform:scaleX(0);opacity:.2}to{transform:scaleX(1);opacity:1}}
+  .hclean{fill:var(--iris)}.hattack{fill:var(--ember)}
+
+  /* ---------- HUD + tooltip ---------- */
+  .hud{position:absolute;right:clamp(16px,2.6vw,34px);top:24px;z-index:30;display:flex;border-radius:13px;overflow:hidden;
+    border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);pointer-events:none}
+  .hud div{padding:10px 15px;display:grid;gap:4px}
+  .hud div+div{border-left:1px solid var(--line)}
+  .hud span{font:700 9px/1 var(--mono);letter-spacing:.16em;color:var(--faint)}
+  .hud strong{font-size:17px;line-height:1;font-weight:650;color:var(--ink)}
+  .hud div:nth-child(1) strong{color:var(--iris)}
+  .hud div:nth-child(2) strong{color:var(--aqua)}
+  .hud div:nth-child(3) strong{color:var(--ember)}
+  html[data-view="designer"] .hud,html[data-view="study"] .hud{display:none}
+  .tip{position:fixed;left:0;top:0;z-index:40;padding:8px 12px;border-radius:9px;display:flex;align-items:center;gap:8px;
+    border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);
+    font:600 11.5px/1.2 var(--mono);opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);transition:opacity .18s ease}
+  .tip.show{opacity:1}
+  .tip i{width:8px;height:8px;border-radius:50%;display:block;background:currentColor;box-shadow:0 0 10px currentColor}
+  .tip i.iris{color:var(--iris)}.tip i.aqua{color:var(--aqua)}.tip i.ember{color:var(--ember)}
+  body.is-hovering-client[data-view="results"]{cursor:pointer}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1120px){
+    .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .two-col{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:960px){
+    .side{position:sticky;inset:0 0 auto 0;width:100%;height:auto;display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand tools" "nav nav";align-items:center;gap:8px 12px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}
+    .brand{grid-area:brand;padding:0}
+    .brand small{display:none}
+    .nav{grid-area:nav;flex-direction:row;width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+    .nav::-webkit-scrollbar{display:none}
+    .nav button{flex:1;justify-content:center;width:auto;white-space:nowrap;padding:10px 10px;font-size:13px}
+    .side-tools{grid-area:tools;margin:0;padding:0;border:0;display:flex;align-items:center}
+    .side-note{display:none}
+    .side-tools button #theme-label{display:none}
+    .side-tools button{width:40px;padding:0}
+    .app{display:block}
+    .main{margin-left:0;padding:20px 18px 86px;min-height:auto}
+    .charts{grid-template-columns:minmax(0,1fr)}
+    .form-grid,.comp-row,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .form-grid .span-3{grid-column:span 2}
+  }
+  @media (max-width:600px){
+    .mast{min-height:0;padding:10px 0 18px}
+    .mast h1{font-size:clamp(44px,14vw,60px)}
+    .mast .lede{font-size:15px}
+    .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .tile{padding:13px 14px}
+    .form-grid,.comp-row,.steps{grid-template-columns:minmax(0,1fr)}
+    .form-grid .span-2,.form-grid .span-3{grid-column:auto}
+    .card{padding:16px;border-radius:14px}
+    .brand strong{font-size:16px}
+    .nav button span{font-size:13px}
+    .hud{display:none}
+    .page-head h2{font-size:32px}
+    #network{opacity:.4}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*:before,*:after{animation:none!important;transition:none!important}
+    .view.active .line-anim{stroke-dashoffset:0}
+  }
+</style>
+</head>
+<body data-view="results">
+<div class="scene" aria-hidden="true">
+  <div class="aurora aurora-a"></div>
+  <div class="aurora aurora-b"></div>
+  <div class="grid-plane"></div>
+  <canvas id="network"></canvas>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.6 20.6 6v5.6c0 5-3.3 8.4-8.6 9.8-5.3-1.4-8.6-4.8-8.6-9.8V6L12 2.6Z"/>
+          <path d="M12 8v7M8.6 11.6h6.8"/>
+        </svg>
+      </span>
+      <div>
+        <strong>ATIMA-FL</strong>
+        <small>Web Studio</small>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Studio">
+      <span class="nav-ind" id="nav-ind" aria-hidden="true"></span>
+      <button type="button" data-target="results" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-8"/></svg>
+        <span>Results</span>
+      </button>
+      <button type="button" data-target="designer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7m4 0h7M3 17h3m4 0h11M10 4h4v6h-4zM6 14h4v6H6z"/></svg>
+        <span>Designer</span>
+      </button>
+      <button type="button" data-target="study">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>
+        <span>Study Exchange</span>
+      </button>
+    </nav>
+
+    <div class="side-tools">
+      <button type="button" id="theme-btn" aria-label="Light mode" title="Light mode">
+        <span id="theme-symbol" aria-hidden="true">☾</span><span id="theme-label">Light mode</span>
+      </button>
+      <p class="side-note">Static local-first viewer</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ================= RESULTS ================= -->
+    <section class="view active" id="view-results" aria-label="Results Explorer">
+      <div class="mast">
+        <div class="mast-copy">
+          <p class="kicker">Web Studio</p>
+          <h1>Results<br><span>Explorer</span></h1>
+          <p class="lede">Compare each attack with its No Attack control, seed by seed.</p>
+          <div class="actions">
+            <a class="btn primary" id="send-all" href="#sample-preview">
+              Choose a results folder
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 11v6m-3-3 3 3 3-3"/></svg>
+            </a>
+          </div>
+          <p class="hint">
+            <span class="hint-dot" aria-hidden="true"></span>
+            <span>Hover a client node to send an update to the aggregator. <kbd>Click</kbd> a node or the button to release a burst. Red nodes are malicious clients.</span>
+          </p>
+        </div>
+      </div>
+
+      <details class="privacy">
+        <summary>Files stay on this device</summary>
+        <p>Only application files are served. Experiment data is read in this tab. The network illustration is schematic. Recorded summaries do not independently verify experiments. Logits require test_logits.json. Training and authoritative plan validation run locally.</p>
+      </details>
+
+      <div id="sample-preview">
+        <div class="card-head" style="margin-bottom:12px">
+          <div>
+            <span class="eyebrow">03 / Analytics · sample preview</span>
+            <h3 style="margin:6px 0 4px;font-size:19px">Experiment analysis</h3>
+            <p style="margin:0;color:var(--muted);font-size:12.5px">Inspect imported evidence. Final test scores and per-round validation remain separate.</p>
+          </div>
+          <span class="chip iris"><i></i>Sample data</span>
+        </div>
+
+        <div class="metrics">
+          <div class="tile" style="--accent:var(--iris)">
+            <div class="t-k">No Attack · Macro-F1</div>
+            <div class="t-v">0.912</div>
+            <div class="t-s">Clean control · 5 seeds</div>
+          </div>
+          <div class="tile" style="--accent:var(--ember)">
+            <div class="t-k">Attack · Macro-F1</div>
+            <div class="t-v">0.847</div>
+            <div class="t-s">Matched attack runs · 5 seeds</div>
+          </div>
+          <div class="tile" style="--accent:var(--ember)">
+            <div class="t-k">Delta · B − A</div>
+            <div class="t-v">−0.065</div>
+            <div class="t-s">Mean drop across seeds</div>
+          </div>
+          <div class="tile" style="--accent:var(--aqua)">
+            <div class="t-k">Coverage</div>
+            <div class="t-v">5 / 5</div>
+            <div class="t-s">Seeds with paired control</div>
+          </div>
+        </div>
+
+        <div class="charts">
+          <article class="card chart-box">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Paired analysis</span>
+                <h3>Macro-F1 by seed</h3>
+                <p>Each seed pairs one attack run with its No Attack control.</p>
+              </div>
+              <div class="legend"><span><i class="lg-iris"></i>No Attack</span><span><i class="lg-ember"></i>Attack</span></div>
+            </div>
+            <svg viewBox="0 0 640 268" role="img" aria-label="Grouped bar chart of Macro-F1 for five seeds, No Attack compared with Attack">
+              <defs>
+                <linearGradient id="g-clean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a79fff"/><stop offset="1" stop-color="#5b4be0"/></linearGradient>
+                <linearGradient id="g-attack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb38c"/><stop offset="1" stop-color="#d95b2e"/></linearGradient>
+                <linearGradient id="g-aqua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af3e3"/><stop offset="1" stop-color="#0e8f86"/></linearGradient>
+              </defs>
+              <g>
+                <line class="grid" x1="52" y1="20" x2="628" y2="20"/><text x="44" y="24" text-anchor="end">1.00</text>
+                <line class="grid" x1="52" y1="59" x2="628" y2="59"/><text x="44" y="63" text-anchor="end">0.90</text>
+                <line class="grid" x1="52" y1="98" x2="628" y2="98"/><text x="44" y="102" text-anchor="end">0.80</text>
+                <line class="grid" x1="52" y1="136" x2="628" y2="136"/><text x="44" y="140" text-anchor="end">0.70</text>
+                <line class="grid" x1="52" y1="175" x2="628" y2="175"/><text x="44" y="179" text-anchor="end">0.60</text>
+                <line class="axis" x1="52" y1="214" x2="628" y2="214"/><text x="44" y="218" text-anchor="end">0.50</text>
+              </g>
+              <g>
+                <rect class="bar bar-clean" style="--d:.05s" x="81" y="56.5" width="26" height="157.5" rx="4"/>
+                <rect class="bar bar-attack" style="--d:.12s" x="113" y="81.3" width="26" height="132.7" rx="4"/>
+                <rect class="bar bar-clean" style="--d:.15s" x="196" y="51.8" width="26" height="162.2" rx="4"/>
+                <rect class="bar bar-attack" style="--d:.22s" x="228" y="73.9" width="26" height="140.1" rx="4"/>
+                <rect class="bar bar-clean" style="--d:.25s" x="311" y="59.2" width="26" height="154.8" rx="4"/>
+                <rect class="bar bar-attack" style="--d:.32s" x="343" y="86.7" width="26" height="127.3" rx="4"/>
+                <rect class="bar bar-clean" style="--d:.35s" x="426" y="50.7" width="26" height="163.3" rx="4"/>
+                <rect class="bar bar-attack" style="--d:.42s" x="458" y="76.3" width="26" height="137.7" rx="4"/>
+                <rect class="bar bar-clean" style="--d:.45s" x="541" y="53.8" width="26" height="160.2" rx="4"/>
+                <rect class="bar bar-attack" style="--d:.52s" x="573" y="78.6" width="26" height="135.4" rx="4"/>
+              </g>
+              <g class="lbl" text-anchor="middle">
+                <text x="110" y="236">Seed 0</text><text x="225" y="236">Seed 1</text><text x="340" y="236">Seed 2</text><text x="455" y="236">Seed 3</text><text x="570" y="236">Seed 4</text>
+              </g>
+              <text x="52" y="260">Macro-F1 · final test split · sample preview</text>
+            </svg>
+          </article>
+
+          <article class="card chart-box">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Detailed analysis · Round metrics</span>
+                <h3>Validation across rounds</h3>
+                <p>Final test scores and per-round validation remain separate.</p>
+              </div>
+              <div class="legend"><span><i class="lg-iris"></i>No Attack</span><span><i class="lg-ember"></i>Attack</span></div>
+            </div>
+            <div id="round-chart"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Local folder · browser-only analysis</span>
+              <h3>Choose a results folder</h3>
+              <p>Select an experiment directory or a parent folder containing experiments. Files are read on this device; nothing is uploaded. Re-select the folder to read updated files. No experiment contents are stored in the site.</p>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary" id="choose-folder">Choose local results folder</button>
+            <button type="button" class="btn secondary">Re-read selected files</button>
+            <button type="button" class="btn ghost">Forget selected files</button>
+          </div>
+          <p class="helper">Choose a local folder to begin. · Final test scores and per-round validation remain separate. · Delta = B − A</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= DESIGNER ================= -->
+    <section class="view" id="view-designer" aria-label="Experiment Designer">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Web Designer</span>
+          <h2>Experiment Designer</h2>
+          <p>Design a single run, multi-seed batch or parameter sweep. No data or credentials are required. Browser checks cover schema and common bounds; plugin hooks and deployment preflight require Local Studio.</p>
+        </div>
+        <span class="chip aqua"><i></i>Browser only</span>
+      </div>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Draft profile</span>
+              <h3>Run configuration</h3>
+            </div>
+            <span class="chip iris"><i></i>TOML · Python launcher</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field span-2"><label for="d-name">Experiment name · Attack_Model</label><input id="d-name" value="LabelFlip_MLP"></div>
+            <div class="field"><label for="d-mode">Mode</label>
+              <select id="d-mode"><option value="single">Single experiment</option><option value="batch">Multi-seed batch</option><option value="sweep">Parameter sweep</option></select>
+            </div>
+            <div class="field"><label for="d-dataset">Dataset</label>
+              <select id="d-dataset"><option>Edge-IIoT</option><option>Custom prepared dataset</option></select>
+            </div>
+            <div class="field"><label for="d-model">Model</label>
+              <select id="d-model"><option>MLP</option><option>LopezCNN</option></select>
+            </div>
+            <div class="field"><label for="d-aggregator">Aggregation server</label>
+              <select id="d-aggregator"><option>FedAvg</option><option>HyperFL++ · client-personalized</option></select>
+            </div>
+            <div class="slider"><div class="s-head"><label for="d-clients">Total clients</label><output id="o-clients" for="d-clients">10</output></div><input id="d-clients" type="range" min="1" max="24" step="1" value="10"></div>
+            <div class="slider"><div class="s-head"><label for="d-rounds">Rounds · maximum 250</label><output id="o-rounds" for="d-rounds">25</output></div><input id="d-rounds" type="range" min="1" max="250" step="1" value="25"></div>
+            <div class="field"><label for="d-seed">Seed</label><input id="d-seed" type="number" value="2026"></div>
+            <div class="slider ember" style="--fill:var(--ember);--glow:rgba(255,154,108,.55);--ring:rgba(255,154,108,.16)"><div class="s-head"><label for="d-malicious">Malicious clients · count</label><output id="o-malicious" for="d-malicious">2</output></div><input id="d-malicious" type="range" min="0" max="10" step="1" value="2"></div>
+          </div>
+
+          <div class="comp-row">
+            <div class="comp" style="--accent:var(--ember)">
+              <div class="c-k">Attack</div><strong>Label flip</strong><small id="d-attack-note">Data poisoning · 2 malicious clients</small>
+            </div>
+            <div class="comp" style="--accent:var(--iris)">
+              <div class="c-k">Aggregator</div><strong>FedAvg</strong><small>Weighted mean of client updates</small>
+            </div>
+            <div class="comp" style="--accent:var(--aqua)">
+              <div class="c-k">Defense</div><strong>Norm clipping</strong><small>Update filter · run before aggregation</small>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <span class="lbl">Ordered defense stages</span>
+            <div class="code-panel" id="d-defenses" role="group" aria-label="Ordered defense stages">
+              <div class="row"><span class="idx">01</span><span class="key">norm_clipping</span><span class="op">·</span><span class="tag">max_norm</span><span class="op">=</span><span class="val">5.0</span></div>
+              <div class="row"><span class="idx">02</span><span class="key">coordinate_median</span><span class="op">·</span><span class="tag">default params</span></div>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:14px">
+            <div class="field"><label for="d-seeds">Campaign seeds</label><input id="d-seeds" value="0,1,2,3,4,5,6,7,8,9,10"></div>
+            <div class="field"><label for="d-axis">Sweep axis</label>
+              <select id="d-axis"><option>learning_rate</option><option>malicious_count</option><option>local_epochs</option></select>
+            </div>
+            <div class="field"><label for="d-levels">Sweep levels</label><input id="d-levels" placeholder="0.0001, 0.0005, 0.001, 0.005, 0.01"></div>
+          </div>
+
+          <div class="actions" style="margin-top:16px">
+            <button type="button" class="btn primary">Download draft JSON</button>
+            <button type="button" class="btn secondary">Read current sweep axes</button>
+          </div>
+          <p class="helper">Validate and export on your PC using the matching ATIMA Studio version:</p>
+          <pre class="code hl"><span class="p">atima-studio</span> <span class="k">web-plan</span> <span class="v">atima-web-draft.json</span> <span class="c">--workspace</span> <span class="s">workspace</span> <span class="c">--dataset-root</span> <span class="s">/path/to/prepared/data</span></pre>
+          <p class="helper">Configure cluster resources locally. No training is started.</p>
+        </article>
+
+        <div style="display:grid;gap:14px">
+          <article class="card topo">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Circular topology · fixed view</span>
+                <h3>Clients to Aggregator 0</h3>
+                <p>Move the Total clients or Malicious clients slider. The diagram updates at once.</p>
+              </div>
+              <span class="chip ember"><i></i><span id="topo-badge">2 malicious</span></span>
+            </div>
+            <div id="topo-chart"></div>
+            <div class="legend" style="margin-top:8px"><span><i class="lg-iris"></i>Honest client</span><span><i style="background:#ff5f6d"></i>Malicious client</span><span><i class="lg-aqua"></i>Aggregator</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Attack window</span>
+                <h3 id="d-window-title">Rounds 10 to 20</h3>
+              </div>
+              <span class="chip ember"><i></i>Active</span>
+            </div>
+            <div id="timeline-wrap"></div>
+            <div class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <div class="slider ember" style="--fill:var(--ember);--glow:rgba(255,154,108,.55);--ring:rgba(255,154,108,.16)"><div class="s-head"><label for="d-start">Active from round (inclusive)</label><output id="o-start" for="d-start">10</output></div><input id="d-start" type="range" min="1" max="25" step="1" value="10"></div>
+              <div class="slider ember" style="--fill:var(--ember);--glow:rgba(255,154,108,.55);--ring:rgba(255,154,108,.16)"><div class="s-head"><label for="d-end">Last active round (inclusive)</label><output id="o-end" for="d-end">20</output></div><input id="d-end" type="range" min="10" max="25" step="1" value="20"></div>
+            </div>
+            <div class="toggle"><span>Keep attack active until the last round</span><span class="switch" role="switch" aria-checked="false" tabindex="0"></span></div>
+            <div class="toggle"><span>Enable attack in this experiment</span><span class="switch on" role="switch" aria-checked="true" tabindex="0"></span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Active defense pipeline</span>
+                <h3>Defenses before aggregation</h3>
+                <p>Select defenses, then drag the active stages into the order they should run.</p>
+              </div>
+            </div>
+            <div class="pipe">
+              <span class="stage"><i></i>Norm clipping</span>
+              <span class="pipe-arrow">→</span>
+              <span class="stage alt"><i></i>Coordinate median</span>
+              <span class="pipe-arrow">→</span>
+              <span class="stage"><i></i>FedAvg</span>
+            </div>
+          </article>
+
+          <article class="card sweep">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Sweep preview · sample data</span>
+                <h3>learning_rate to Macro-F1</h3>
+              </div>
+              <span class="chip iris"><i></i>Sample</span>
+            </div>
+            <svg viewBox="0 0 560 206" role="img" aria-label="Bar chart of sample Macro-F1 for five learning-rate sweep levels, peaking at 0.001">
+              <g>
+                <line class="grid" x1="40" y1="16" x2="540" y2="16" stroke="rgba(160,170,255,.16)"/><text x="32" y="20" text-anchor="end" fill="#7f89ac">0.95</text>
+                <line class="grid" x1="40" y1="54" x2="540" y2="54" stroke="rgba(160,170,255,.16)"/><text x="32" y="58" text-anchor="end" fill="#7f89ac">0.88</text>
+                <line class="grid" x1="40" y1="92" x2="540" y2="92" stroke="rgba(160,170,255,.16)"/><text x="32" y="96" text-anchor="end" fill="#7f89ac">0.82</text>
+                <line class="grid" x1="40" y1="130" x2="540" y2="130" stroke="rgba(160,170,255,.16)"/><text x="32" y="134" text-anchor="end" fill="#7f89ac">0.76</text>
+                <line x1="40" y1="168" x2="540" y2="168" stroke="rgba(160,170,255,.28)"/><text x="32" y="172" text-anchor="end" fill="#7f89ac">0.70</text>
+              </g>
+              <rect class="bar bar-clean" style="--d:.05s" x="73" y="119.4" width="34" height="48.6" rx="5" fill="#6f66e8"/>
+              <rect class="bar bar-clean" style="--d:.15s" x="173" y="82.9" width="34" height="85.1" rx="5" fill="#6f66e8"/>
+              <rect class="bar bar-aqua" style="--d:.25s" x="273" y="52.5" width="34" height="115.5" rx="5"/>
+              <rect class="bar bar-clean" style="--d:.35s" x="373" y="64.6" width="34" height="103.4" rx="5" fill="#6f66e8"/>
+              <rect class="bar bar-clean" style="--d:.45s" x="473" y="107.2" width="34" height="60.8" rx="5" fill="#6f66e8"/>
+              <g text-anchor="middle" fill="#7f89ac">
+                <text x="90" y="188">1e-4</text><text x="190" y="188">5e-4</text><text x="290" y="188" style="fill:#4fe0c8;font-weight:700">1e-3</text><text x="390" y="188">5e-3</text><text x="490" y="188">1e-2</text>
+              </g>
+            </svg>
+            <p class="helper">Best sample level: 1e-3 · Macro-F1 0.890. Sweep preview only; no training is started.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STUDY EXCHANGE ================= -->
+    <section class="view" id="view-study" aria-label="Study Exchange">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Study Exchange</span>
+          <h2>Study Exchange</h2>
+          <p>Export selected-folder results as a deliberately reduced, reviewable summary. Import multiple summary files to compare reported observations side by side. The summaries omit full training provenance, raw files and original run names; they do not establish controlled paired effects or justify pooling seeds across studies.</p>
+        </div>
+        <span class="chip aqua"><i></i>Descriptive summaries</span>
+      </div>
+
+      <div class="two-col">
+        <div style="display:grid;gap:14px">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Prepare export</span>
+                <h3>Review before sharing</h3>
+              </div>
+              <span class="chip iris"><i></i>atima.study.summary</span>
+            </div>
+            <div class="field">
+              <label for="s-title">Study title</label>
+              <input id="s-title" maxlength="120" value="My study">
+            </div>
+            <div class="actions" style="margin-top:14px">
+              <button type="button" class="btn primary" id="s-prepare">Prepare export preview</button>
+              <button type="button" class="btn secondary" id="s-download" disabled style="opacity:.55">Download reviewed study</button>
+            </div>
+            <div class="field" style="margin-top:14px">
+              <span class="lbl">Exact export content · review before sharing</span>
+              <div class="code-panel" id="s-preview" role="group" aria-label="Exact export content">
+                <div class="row"><span class="key">atima.study.summary</span><span class="op">·</span><span class="val">version 2</span></div>
+                <div class="row"><span class="tag">title</span><span class="op">:</span><span class="str">"My study"</span></div>
+                <div class="row"><span class="tag">observations</span><span class="op">:</span><span class="val">12</span></div>
+                <div class="row"><span class="tag">matched_clean_references</span><span class="op">:</span><span class="val">3</span></div>
+                <div class="row"><span class="tag">fields</span><span class="op">:</span><span class="str">metric · mean · std · runs</span></div>
+              </div>
+            </div>
+            <p class="helper" id="s-status">No study prepared yet. The preview shows the exact reduced summary before download.</p>
+          </article>
+
+          <div class="steps">
+            <div class="step" style="--accent:var(--iris)"><b>01 · Export</b><span>Pick the runs from the selected folder and reduce them to reviewable fields.</span></div>
+            <div class="step" style="--accent:var(--aqua)"><b>02 · Review</b><span>Read the exact export content before sharing the file.</span></div>
+            <div class="step" style="--accent:var(--ember)"><b>03 · Compare</b><span>Import several summaries and line up reported observations side by side.</span></div>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:14px">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Import · sample data</span>
+                <h3>Compare imported studies</h3>
+                <p>Summaries omit full training provenance, raw files and original run names.</p>
+              </div>
+              <span class="chip iris"><i></i>Sample files</span>
+            </div>
+            <div class="field">
+              <label for="s-import">Import study summary JSON files</label>
+              <input id="s-import" type="file" accept=".json,application/json" multiple>
+            </div>
+            <div class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
+              <div class="field"><label for="s-metric">Metric</label>
+                <select id="s-metric"><option>Macro-F1</option><option>Recall</option><option>Precision</option></select>
+              </div>
+              <div class="field"><label for="s-filter">Filter study and conditions</label><input id="s-filter" type="search" placeholder="Study or condition"></div>
+            </div>
+
+            <div class="study-chart" id="study-chart" style="margin-top:16px">
+              <svg viewBox="0 0 560 226" role="img" aria-label="Grouped horizontal bars comparing No Attack and Attack Macro-F1 for three imported sample studies">
+                <g>
+                  <line class="grid" x1="140" y1="18" x2="140" y2="182"/><text x="140" y="202" text-anchor="middle">0.50</text>
+                  <line class="grid" x1="214" y1="18" x2="214" y2="182"/><text x="214" y="202" text-anchor="middle">0.60</text>
+                  <line class="grid" x1="288" y1="18" x2="288" y2="182"/><text x="288" y="202" text-anchor="middle">0.70</text>
+                  <line class="grid" x1="362" y1="18" x2="362" y2="182"/><text x="362" y="202" text-anchor="middle">0.80</text>
+                  <line class="grid" x1="436" y1="18" x2="436" y2="182"/><text x="436" y="202" text-anchor="middle">0.90</text>
+                  <line class="axis" x1="510" y1="18" x2="510" y2="182"/><text x="510" y="202" text-anchor="middle">1.00</text>
+                </g>
+                <g class="lbl">
+                  <text x="8" y="45">Study A</text><text x="8" y="59" style="font-weight:400">FedAvg · Label flip</text>
+                  <text x="8" y="105">Study B</text><text x="8" y="119" style="font-weight:400">FedAvg · Backdoor</text>
+                  <text x="8" y="165">Study C</text><text x="8" y="179" style="font-weight:400">HyperFL++ · Label flip</text>
+                </g>
+                <rect class="hclean" style="--d:.05s" x="140" y="28" width="303.4" height="13" rx="4"/>
+                <rect class="hattack" style="--d:.12s" x="140" y="45" width="251.6" height="13" rx="4"/>
+                <rect class="hclean" style="--d:.2s" x="140" y="88" width="288.6" height="13" rx="4"/>
+                <rect class="hattack" style="--d:.27s" x="140" y="105" width="259" height="13" rx="4"/>
+                <rect class="hclean" style="--d:.35s" x="140" y="148" width="310.8" height="13" rx="4"/>
+                <rect class="hattack" style="--d:.42s" x="140" y="165" width="229.4" height="13" rx="4"/>
+                <g text-anchor="end" style="font-weight:700;fill:#f4f6ff">
+                  <text x="451" y="39" text-anchor="start" style="fill:#aeb7d6">0.910</text><text x="400" y="56" text-anchor="start" style="fill:#ffb08a">0.840</text>
+                  <text x="437" y="99" text-anchor="start" style="fill:#aeb7d6">0.890</text><text x="407" y="116" text-anchor="start" style="fill:#ffb08a">0.850</text>
+                  <text x="459" y="159" text-anchor="start" style="fill:#aeb7d6">0.920</text><text x="377" y="176" text-anchor="start" style="fill:#ffb08a">0.810</text>
+                </g>
+              </svg>
+              <div class="legend" style="margin-top:6px"><span><i class="lg-iris"></i>No Attack</span><span><i class="lg-ember"></i>Attack</span></div>
+            </div>
+
+            <table class="data">
+              <thead><tr><th scope="col">Study</th><th scope="col">Condition</th><th scope="col">Runs</th><th scope="col">Macro-F1</th><th scope="col">Delta</th></tr></thead>
+              <tbody>
+                <tr><td>Study A</td><td>No Attack</td><td>5</td><td>0.910</td><td>—</td></tr>
+                <tr><td>Study A</td><td>Attack</td><td>5</td><td>0.840</td><td class="delta-neg">−0.070</td></tr>
+                <tr><td>Study B</td><td>No Attack</td><td>4</td><td>0.890</td><td>—</td></tr>
+                <tr><td>Study B</td><td>Attack</td><td>4</td><td>0.850</td><td class="delta-neg">−0.040</td></tr>
+                <tr><td>Study C</td><td>No Attack</td><td>6</td><td>0.920</td><td>—</td></tr>
+                <tr><td>Study C</td><td>Attack</td><td>6</td><td>0.810</td><td class="delta-neg">−0.110</td></tr>
+              </tbody>
+            </table>
+            <div class="actions" style="margin-top:14px">
+              <button type="button" class="btn ghost sm" id="s-clear">Clear imported studies and preview</button>
+            </div>
+            <p class="helper" id="s-import-status">Sample summary files loaded. Imported files replace the sample comparison.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>ATIMA-FL · Research software · Static local-first viewer</span>
+      <span>Prototype · not published</span>
+    </footer>
+  </main>
+</div>
+
+<div class="hud" aria-hidden="true">
+  <div><span>CLIENTS</span><strong id="hud-clients">12</strong></div>
+  <div><span>IN FLIGHT</span><strong id="hud-flight">00</strong></div>
+  <div><span>ROUND</span><strong id="hud-round">046</strong></div>
+</div>
+<div class="tip" id="tip" aria-hidden="true"><i id="tip-dot" class="aqua"></i><span id="tip-text">Client 01 → Aggregator</span></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================= navigation, theme, views ================= */
+  const root = document.documentElement;
+  const nav = document.querySelector(".nav");
+  const navInd = document.getElementById("nav-ind");
+  const navButtons = [...nav.querySelectorAll("button[data-target]")];
+  let currentView = "results";
+  let switchTimer = 0;
+
+  function placeIndicator(instant) {
+    const active = nav.querySelector('button[aria-current="page"]');
+    if (!active) return;
+    if (instant) {
+      navInd.style.transition = "none";
+      navInd.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      navInd.style.width = active.offsetWidth + "px";
+      navInd.style.height = active.offsetHeight + "px";
+      navInd.getBoundingClientRect();
+      navInd.style.transition = "";
+    } else {
+      navInd.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      navInd.style.width = active.offsetWidth + "px";
+      navInd.style.height = active.offsetHeight + "px";
+    }
+  }
+
+  function showView(name) {
+    if (!document.getElementById("view-" + name)) return;
+    const changed = name !== currentView;
+    currentView = name;
+    root.dataset.view = name;
+    document.body.dataset.view = name;
+    navButtons.forEach((b) => {
+      if (b.dataset.target === name) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+    placeIndicator(false);
+    if (hovered) { hovered = null; document.body.classList.remove("is-hovering-client"); tip.classList.remove("show"); }
+    if (changed && name !== "results" && window.scrollY > 40) window.scrollTo({ top: 0, behavior: reducedQuery.matches ? "auto" : "smooth" });
+    if (reducedQuery.matches) { draw(0); }
+  }
+  navButtons.forEach((button) => {
+    button.addEventListener("click", () => showView(button.dataset.target));
+  });
+  window.addEventListener("resize", () => { placeIndicator(true); }, { passive: true });
+
+  const themeBtn = document.getElementById("theme-btn");
+  const themeLabel = document.getElementById("theme-label");
+  const themeSymbol = document.getElementById("theme-symbol");
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    const dark = theme === "dark";
+    themeLabel.textContent = dark ? "Light mode" : "Dark mode";
+    themeSymbol.textContent = dark ? "☾" : "☀";
+    themeBtn.setAttribute("aria-label", dark ? "Light mode" : "Dark mode");
+    themeBtn.title = dark ? "Light mode" : "Dark mode";
+  }
+  themeBtn.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+  /* small interactive bits */
+  document.querySelectorAll(".switch").forEach((sw) => {
+    const flip = () => {
+      const on = !sw.classList.contains("on");
+      sw.classList.toggle("on", on);
+      sw.setAttribute("aria-checked", String(on));
+    };
+    sw.addEventListener("click", flip);
+    sw.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
+  });
+
+  const sTitle = document.getElementById("s-title");
+  const sPrepare = document.getElementById("s-prepare");
+  const sDownload = document.getElementById("s-download");
+  const sPreview = document.getElementById("s-preview");
+  const sStatus = document.getElementById("s-status");
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+  function renderStudyPreview(title, observations, references) {
+    sPreview.innerHTML =
+      '<div class="row"><span class="key">atima.study.summary</span><span class="op">·</span><span class="val">version 2</span></div>' +
+      '<div class="row"><span class="tag">title</span><span class="op">:</span><span class="str">"' + esc(title) + '"</span></div>' +
+      '<div class="row"><span class="tag">observations</span><span class="op">:</span><span class="val">' + observations + '</span></div>' +
+      '<div class="row"><span class="tag">matched_clean_references</span><span class="op">:</span><span class="val">' + references + '</span></div>' +
+      '<div class="row"><span class="tag">fields</span><span class="op">:</span><span class="str">metric · mean · std · runs</span></div>';
+  }
+  sPrepare.addEventListener("click", () => {
+    const title = (sTitle.value || "My study").trim().slice(0, 120);
+    renderStudyPreview(title, 12, 3);
+    sDownload.disabled = false;
+    sDownload.style.opacity = "1";
+    sStatus.textContent = "Preview ready. Review the exact export content before you share the file.";
+  });
+  document.getElementById("s-clear").addEventListener("click", () => {
+    renderStudyPreview("My study", 0, 0);
+    sDownload.disabled = true;
+    sDownload.style.opacity = ".55";
+    sStatus.textContent = "No study prepared yet. The preview shows the exact reduced summary before download.";
+    sTitle.value = "My study";
+  });
+  document.getElementById("choose-folder").addEventListener("click", () => {
+    document.getElementById("sample-preview").scrollIntoView({ behavior: reducedQuery.matches ? "auto" : "smooth", block: "start" });
+  });
+
+  /* ================= round metrics chart (computed SVG) ================= */
+  function buildRoundChart() {
+    const host = document.getElementById("round-chart");
+    const W = 640, H = 268, left = 52, right = 12, top = 20, bottom = 44;
+    const x0 = left, x1 = W - right, y0 = top, y1 = H - bottom;
+    const minV = 0.5, maxV = 1.0;
+    const X = (r) => x0 + ((r - 1) / 24) * (x1 - x0);
+    const Y = (v) => y1 - ((v - minV) / (maxV - minV)) * (y1 - y0);
+    const clean = [], attack = [];
+    for (let r = 1; r <= 25; r++) {
+      const base = 0.62 + 0.29 * (1 - Math.exp(-r / 8.5));
+      const wob = 0.006 * Math.sin(r * 0.9) + 0.003 * Math.sin(r * 1.7);
+      clean.push(base + wob);
+      let drop = 0;
+      if (r >= 10) {
+        const p = Math.min(1, (r - 9) / 6);
+        drop = 0.058 * p + 0.006 * Math.sin(r * 1.3) * p;
+      }
+      attack.push(base + wob - drop);
+    }
+    const pts = (arr) => arr.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    const grid = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].map((v) =>
+      `<line class="${v === 0.5 ? "axis" : "grid"}" x1="${x0}" y1="${Y(v).toFixed(1)}" x2="${x1}" y2="${Y(v).toFixed(1)}"/>` +
+      `<text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v.toFixed(2)}</text>`).join("");
+    const xticks = [1, 5, 10, 15, 20, 25].map((r) =>
+      `<text x="${X(r).toFixed(1)}" y="${y1 + 18}" text-anchor="middle">${r}</text>` +
+      `<line class="axis" x1="${X(r).toFixed(1)}" y1="${y1}" x2="${X(r).toFixed(1)}" y2="${y1 + 5}"/>`).join("");
+    const cleanPts = pts(clean), attackPts = pts(attack);
+    const dots = clean.map((v, i) => {
+      const r = i + 1;
+      if (![1, 10, 20, 25].includes(r)) return "";
+      return `<circle class="dot dot-clean" cx="${X(r).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.4"/>` +
+             `<circle class="dot dot-attack" cx="${X(r).toFixed(1)}" cy="${Y(attack[i]).toFixed(1)}" r="3.4"/>`;
+    }).join("");
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of validation Macro-F1 across 25 rounds. The attack is active from round 10 to round 20.">
+      <defs><linearGradient id="g-win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6c" stop-opacity=".20"/><stop offset="1" stop-color="#ff9a6c" stop-opacity=".02"/></linearGradient></defs>
+      ${grid}
+      <rect x="${X(10).toFixed(1)}" y="${y0}" width="${(X(20) - X(10)).toFixed(1)}" height="${(y1 - y0).toFixed(1)}" fill="url(#g-win)"/>
+      <line x1="${X(10).toFixed(1)}" y1="${y0}" x2="${X(10).toFixed(1)}" y2="${y1}" stroke="rgba(255,154,108,.5)" stroke-dasharray="3 5"/>
+      <line x1="${X(20).toFixed(1)}" y1="${y0}" x2="${X(20).toFixed(1)}" y2="${y1}" stroke="rgba(255,154,108,.5)" stroke-dasharray="3 5"/>
+      <text x="${((X(10) + X(20)) / 2).toFixed(1)}" y="${y0 + 13}" text-anchor="middle" style="fill:#ff9a6c;font-weight:700;font-size:10px;letter-spacing:.08em">ATTACK WINDOW</text>
+      ${xticks}
+      <text x="${x0}" y="${H - 8}">Rounds · validation Macro-F1 · sample preview</text>
+      <polyline class="line-clean line-anim" points="${cleanPts}" style="--len:900"/>
+      <polyline class="line-attack line-anim" points="${attackPts}" style="--len:900"/>
+      ${dots}
+    </svg>`;
+  }
+  buildRoundChart();
+
+  /* ================= lateral topology (Designer, fixed view) ================= */
+  const topoHost = document.getElementById("topo-chart");
+  const dClients = document.getElementById("d-clients");
+  const dMalicious = document.getElementById("d-malicious");
+  const topoBadge = document.getElementById("topo-badge");
+  const attackNote = document.getElementById("d-attack-note");
+  const dRounds = document.getElementById("d-rounds");
+  const dStart = document.getElementById("d-start");
+  const dEnd = document.getElementById("d-end");
+  const timelineWrap = document.getElementById("timeline-wrap");
+  const windowTitle = document.getElementById("d-window-title");
+  const outClients = document.getElementById("o-clients");
+  const outMalicious = document.getElementById("o-malicious");
+  const outRounds = document.getElementById("o-rounds");
+  const outStart = document.getElementById("o-start");
+  const outEnd = document.getElementById("o-end");
+
+  function paintRange(input) {
+    const min = Number(input.min), max = Number(input.max), v = Number(input.value);
+    const pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+    input.style.setProperty("--pct", pct.toFixed(1) + "%");
+  }
+  function setOut(el, value) {
+    const text = String(value);
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+  }
+  function renderTimeline(rounds, start, end) {
+    const x0 = 24, x1 = 496, w = x1 - x0;
+    const X = (r) => rounds <= 1 ? x0 : x0 + ((r - 1) / (rounds - 1)) * w;
+    const xs = X(start), xe = X(end);
+    const ticks = [...new Set([1, Math.round(1 + (rounds - 1) * 0.25), Math.round(1 + (rounds - 1) * 0.5), Math.round(1 + (rounds - 1) * 0.75), rounds])];
+    const tickMarks = ticks.map((r) =>
+      `<line x1="${X(r).toFixed(1)}" y1="58" x2="${X(r).toFixed(1)}" y2="66" stroke="rgba(160,170,255,.35)"/>` +
+      (r === start || r === end ? "" : `<text x="${X(r).toFixed(1)}" y="82" text-anchor="middle">${r}</text>`)).join("");
+    const winW = Math.max(8, xe - xs);
+    timelineWrap.innerHTML = `<svg class="timeline" viewBox="0 0 520 104" role="img" aria-label="Attack window timeline: active from round ${start} to round ${end} of ${rounds}">
+      <defs><linearGradient id="g-window" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a6c"/><stop offset="1" stop-color="#d95b2e"/></linearGradient></defs>
+      <rect x="${x0}" y="28" width="${w}" height="22" rx="8" fill="rgba(140,130,255,.12)" stroke="rgba(160,170,255,.22)"/>
+      <rect x="${xs.toFixed(1)}" y="28" width="${winW.toFixed(1)}" height="22" rx="8" fill="url(#g-window)"/>
+      ${tickMarks}
+      <text x="${xs.toFixed(1)}" y="82" text-anchor="middle" style="fill:#ff9a6c;font-weight:700">${start}</text>
+      <text x="${xe.toFixed(1)}" y="82" text-anchor="middle" style="fill:#ff9a6c;font-weight:700">${end}</text>
+      <text x="${x0}" y="16">Clean rounds</text>
+      <text x="${((xs + xe) / 2).toFixed(1)}" y="16" text-anchor="middle" style="fill:#ff9a6c;font-weight:700">Attack active</text>
+      <text x="${x1}" y="16" text-anchor="end">Final round</text>
+    </svg>`;
+    windowTitle.textContent = "Rounds " + start + " to " + end;
+  }
+
+  function renderTopology() {
+    const total = Math.max(1, Math.min(24, parseInt(dClients.value, 10) || 10));
+    const mal = Math.max(0, Math.min(total, parseInt(dMalicious.value, 10) || 0));
+    topoBadge.textContent = mal + (mal === 1 ? " malicious" : " malicious");
+    attackNote.textContent = "Data poisoning · " + mal + (mal === 1 ? " malicious client" : " malicious clients");
+
+    const cx = 280, cy = 170, R = 118;
+    const r = total <= 6 ? 12 : total <= 10 ? 10 : total <= 16 ? 8.5 : 7;
+    const links = [];
+    const nodes = [];
+    for (let i = 0; i < total; i++) {
+      const a = -Math.PI / 2 + (i * TAU) / total;
+      const x = cx + R * Math.cos(a);
+      const y = cy + R * Math.sin(a);
+      const bad = i < mal;
+      const col = bad ? "#ff5f6d" : (i % 3 === 0 ? "#8c82ff" : "#4fe0c8");
+      links.push(`<path class="link${bad ? " link-bad" : ""}" d="M${x.toFixed(1)} ${y.toFixed(1)} L${cx} ${cy}" stroke="${col}" stroke-dasharray="3 5"/>`);
+      nodes.push(`<g class="${bad ? "pulse" : ""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 5).toFixed(1)}" fill="${bad ? "rgba(255,95,109,.16)" : "transparent"}"/>` +
+        `<circle class="node${bad ? " node-bad" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${bad ? "#2a0f18" : "#0b0e1f"}" stroke="${col}"/>` +
+        `<text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" style="font-size:${Math.max(7, r * 0.95).toFixed(1)}px;fill:${bad ? "#ffd6d9" : "#e9ecff"};font-weight:700">${i}</text></g>`);
+    }
+    topoHost.innerHTML = `<svg viewBox="0 0 560 340" role="img" aria-label="Circular topology: ${total} clients evenly spaced around Aggregator 0, ${mal} malicious">
+      <defs>
+        <radialGradient id="g-topo-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8c82ff" stop-opacity=".45"/><stop offset="1" stop-color="#8c82ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="g-topo-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b80ff"/><stop offset=".55" stop-color="#5848dd"/><stop offset="1" stop-color="#2c2b7f"/></linearGradient>
+      </defs>
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(160,170,255,.16)" stroke-dasharray="2 7"/>
+      <circle cx="${cx}" cy="${cy}" r="78" fill="url(#g-topo-glow)"/>
+      ${links.join("")}
+      ${nodes.join("")}
+      <g transform="translate(${cx} ${cy})">
+        <circle class="ring" r="46" fill="none" stroke="rgba(79,224,200,.4)" stroke-dasharray="4 9"/>
+        <circle class="ring-rev" r="58" fill="none" stroke="rgba(140,130,255,.35)" stroke-dasharray="2 7"/>
+        <path d="M0 -30 L26 -15 L26 15 L0 30 L-26 15 L-26 -15 Z" fill="url(#g-topo-core)" stroke="rgba(226,222,255,.9)" stroke-width="1.4"/>
+        <path d="M0 -19 L16 -10 L16 10 L0 19 L-16 10 L-16 -10 Z" fill="none" stroke="rgba(226,222,255,.35)"/>
+        <path d="M-10 -5 L0 1 L10 -5 M-10 2 L0 8 L10 2" fill="none" stroke="#f4f6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="${cx}" y="${cy + 74}" text-anchor="middle" style="fill:#4fe0c8;font-weight:700">ROUND 046</text>
+    </svg>`;
+  }
+
+  function syncAll() {
+    const rounds = Math.max(1, Math.min(250, parseInt(dRounds.value, 10) || 25));
+    dStart.max = String(rounds);
+    dEnd.max = String(rounds);
+    const start = Math.max(1, Math.min(rounds, parseInt(dStart.value, 10) || 1));
+    const end = Math.max(start, Math.min(rounds, parseInt(dEnd.value, 10) || rounds));
+    dStart.value = String(start);
+    dEnd.value = String(end);
+    dEnd.min = String(start);
+    const total = Math.max(1, Math.min(24, parseInt(dClients.value, 10) || 10));
+    dMalicious.max = String(total);
+    const mal = Math.max(0, Math.min(total, parseInt(dMalicious.value, 10) || 0));
+    dMalicious.value = String(mal);
+    [dClients, dRounds, dMalicious, dStart, dEnd].forEach(paintRange);
+    setOut(outClients, total);
+    setOut(outRounds, rounds);
+    setOut(outMalicious, mal);
+    setOut(outStart, start);
+    setOut(outEnd, end);
+    if (maliciousCount !== Math.min(12, mal)) {
+      maliciousCount = Math.min(12, mal);
+      buildClients();
+      if (reducedQuery.matches) draw(0);
+    }
+    renderTopology();
+    renderTimeline(rounds, start, end);
+  }
+  [dClients, dRounds, dMalicious, dStart, dEnd].forEach((input) => input.addEventListener("input", syncAll));
+
+  /* ================= animated backdrop: centralized network ================= */
+  const canvas = document.getElementById("network");
+  const ctx = canvas.getContext("2d", { alpha: true });
+  const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const TAU = Math.PI * 2;
+
+  const COLORS = {
+    iris:  { main: "#8c82ff", bright: "#ddd9ff", rgb: "140,130,255" },
+    aqua:  { main: "#4fe0c8", bright: "#c9fff5", rgb: "79,224,200" },
+    ember: { main: "#ff9a6c", bright: "#ffe1d1", rgb: "255,154,108" },
+    red:   { main: "#ff5f6d", bright: "#ffd6d9", rgb: "255,95,109" }
+  };
+  const MAL_ORDER = [2, 7, 4, 9, 0, 5, 1, 6, 3, 8];
+  let maliciousCount = 2;
+
+  let W = 0, H = 0, DPR = 1, S = 1;
+  const server = { x: 0, y: 0, pulse: 0, spin: 0 };
+  const clients = [];
+  const packets = [];
+  const ripples = [];
+  const motes = [];
+  let hovered = null;
+  let hoverTimer = 0;
+  let round = 46;
+  let arrivals = 0;
+  let clock = 0;
+  let last = performance.now();
+  let hudClock = 0;
+
+  const pointer = { x: -9999, y: -9999, active: false };
+  const tip = document.getElementById("tip");
+  const tipDot = document.getElementById("tip-dot");
+  const tipText = document.getElementById("tip-text");
+  const hudFlight = document.getElementById("hud-flight");
+  const hudRound = document.getElementById("hud-round");
+
+  function makeGlow(rgb) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 96;
+    const g = c.getContext("2d");
+    const grad = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    grad.addColorStop(0, `rgba(${rgb},1)`);
+    grad.addColorStop(0.22, `rgba(${rgb},.55)`);
+    grad.addColorStop(0.55, `rgba(${rgb},.14)`);
+    grad.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 96, 96);
+    return c;
+  }
+  const glow = {
+    iris: makeGlow(COLORS.iris.rgb),
+    aqua: makeGlow(COLORS.aqua.rgb),
+    ember: makeGlow(COLORS.ember.rgb),
+    red: makeGlow(COLORS.red.rgb),
+    white: makeGlow("255,255,255")
+  };
+
+  /* One regular circle of ten clients around the central aggregator. */
+  const RING = { rx: 168, ry: 168, count: 10, phase: -Math.PI / 2, speed: 0.022 };
+
+  function buildClients() {
+    clients.length = 0;
+    packets.length = 0;
+    ripples.length = 0;
+    hovered = null;
+    document.body.classList.remove("is-hovering-client");
+    for (let i = 0; i < RING.count; i++) {
+      const color = MAL_ORDER.slice(0, maliciousCount).includes(i) ? "red" : (i % 3 === 0 ? "iris" : "aqua");
+      const spread = 1 + 0.05 * Math.sin(i * 1.9);
+      clients.push({
+        id: i,
+        rx: RING.rx * spread, ry: RING.ry * spread, tilt: 0,
+        angle: RING.phase + i * (TAU / RING.count),
+        speed: RING.speed,
+        color,
+        phase: i * 0.7,
+        nextEmit: 0.2 + i * 0.18,
+        hoverMix: 0,
+        flash: 0
+      });
+    }
+    document.getElementById("hud-clients").textContent = String(clients.length).padStart(2, "0");
+  }
+
+  function buildMotes() {
+    motes.length = 0;
+    const count = W < 700 ? 22 : 44;
+    for (let i = 0; i < count; i++) {
+      motes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.6 + Math.random() * 1.4,
+        vx: (Math.random() - 0.5) * 5,
+        vy: -4 - Math.random() * 8,
+        a: 0.1 + Math.random() * 0.3,
+        tw: Math.random() * TAU
+      });
+    }
+  }
+
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    S = Math.max(0.5, Math.min(1.0, Math.min(W / 1500, H / 1000)));
+    if (W < 960) {
+      server.x = W * 0.5;
+      server.y = W < 600 ? Math.min(380, H * 0.46) : Math.min(H * 0.5, 480);
+      S = Math.max(0.4, Math.min(0.58, W / 800));
+    } else {
+      server.x = W * 0.705;
+      server.y = Math.max(170, H * 0.235);
+    }
+    if (!clients.length) buildClients();
+    buildMotes();
+    if (reducedQuery.matches) draw(0);
+  }
+
+  function clientPosition(c) {
+    const a = c.angle;
+    const ex = Math.cos(a) * c.rx * S;
+    const ey = Math.sin(a) * c.ry * S;
+    const ct = Math.cos(c.tilt), st = Math.sin(c.tilt);
+    const x = server.x + ex * ct - ey * st;
+    const y = server.y + ex * st + ey * ct + Math.sin(clock * 0.8 + c.phase) * 2.2 * S;
+    return { x, y, depth: Math.sin(a) };
+  }
+
+  function curve(c, pos) {
+    const sx = pos.x, sy = pos.y, ex = server.x, ey = server.y;
+    const dx = ex - sx, dy = ey - sy;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = dy / len, ny = -dx / len;
+    const bend = len * 0.16 * (c.id % 2 ? 1 : -1);
+    return { sx, sy, cx: (sx + ex) / 2 + nx * bend, cy: (sy + ey) / 2 + ny * bend, ex, ey };
+  }
+  function curvePoint(k, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * k.sx + 2 * u * t * k.cx + t * t * k.ex,
+      y: u * u * k.sy + 2 * u * t * k.cy + t * t * k.ey
+    };
+  }
+
+  function emit(c, count = 1, spread = 0.2, boost = 1) {
+    for (let i = 0; i < count; i++) {
+      packets.push({
+        client: c,
+        p: -i * spread,
+        speed: (0.62 + Math.random() * 0.24) * boost,
+        size: (0.8 + Math.random() * 0.5) * boost,
+        color: c.color,
+        wobble: Math.random() * TAU
+      });
+    }
+  }
+
+  function burstAll() {
+    for (const c of clients) {
+      emit(c, 2, 0.2, 1.2);
+      c.flash = 1;
+    }
+    server.pulse = Math.min(1.4, server.pulse + 0.35);
+  }
+
+  function update(dt) {
+    clock += dt;
+    server.spin += dt * 0.22;
+    server.pulse *= Math.exp(-dt * 3.1);
+
+    for (const c of clients) {
+      c.angle += c.speed * dt;
+      c.flash *= Math.exp(-dt * 4.2);
+      c.hoverMix += ((hovered === c ? 1 : 0) - c.hoverMix) * Math.min(1, dt * 10);
+    }
+
+    let nextHover = null;
+    if (pointer.active && currentView === "results") {
+      let best = 48 * S + 16;
+      for (const c of clients) {
+        const pos = clientPosition(c);
+        const d = Math.hypot(pos.x - pointer.x, pos.y - pointer.y);
+        if (d < best) { best = d; nextHover = c; }
+      }
+    }
+    if (nextHover !== hovered) {
+      hovered = nextHover;
+      hoverTimer = 0;
+      document.body.classList.toggle("is-hovering-client", Boolean(hovered));
+      if (hovered) {
+        emit(hovered, 2, 0.16, 1.25);
+        hovered.flash = 1;
+      }
+    }
+    if (hovered) {
+      hoverTimer -= dt;
+      if (hoverTimer <= 0) {
+        hoverTimer = 0.32;
+        emit(hovered, 1, 0, 1.1);
+      }
+    }
+
+    for (const c of clients) {
+      if (clock > c.nextEmit) {
+        emit(c, 1, 0, 0.98 + Math.random() * 0.2);
+        c.nextEmit = clock + 1.1 + Math.random() * 2.4;
+        c.flash = Math.max(c.flash, 0.55);
+      }
+    }
+
+    for (let i = packets.length - 1; i >= 0; i--) {
+      const p = packets[i];
+      p.p += p.speed * dt;
+      if (p.p >= 1) {
+        const pos = clientPosition(p.client);
+        const k = curve(p.client, pos);
+        const end = curvePoint(k, 1);
+        ripples.push({ x: end.x, y: end.y, r: 42 * S, max: (150 + Math.random() * 55) * S, life: 1, color: p.color });
+        arrivals++;
+        server.pulse = Math.min(1.5, server.pulse + 0.16);
+        if (arrivals % 9 === 0) round++;
+        packets.splice(i, 1);
+      }
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      r.r += (170 * S) * dt;
+      r.life -= dt * 1.55;
+      if (r.life <= 0) ripples.splice(i, 1);
+    }
+
+    for (const m of motes) {
+      m.x += m.vx * dt - (pointer.active ? (pointer.x - W / 2) * 0.0002 : 0);
+      m.y += m.vy * dt;
+      m.tw += dt * 1.5;
+      if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
+      if (m.x < -10) m.x = W + 10;
+      if (m.x > W + 10) m.x = -10;
+    }
+  }
+
+  function hexPath(x, y, r, rot = 0) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = rot + i * TAU / 6 - Math.PI / 6;
+      const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const halo = 380 * S;
+    ctx.globalAlpha = 0.13 + server.pulse * 0.05;
+    ctx.drawImage(glow.iris, server.x - halo, server.y - halo, halo * 2, halo * 2);
+    ctx.globalAlpha = 0.09;
+    ctx.drawImage(glow.aqua, server.x - halo * 0.8, server.y - halo * 0.8, halo * 1.6, halo * 1.6);
+    ctx.restore();
+
+    const positions = new Map();
+    for (const c of clients) positions.set(c, clientPosition(c));
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(server.x, server.y, RING.rx * S, 0, TAU);
+    ctx.strokeStyle = "rgba(164,174,255,.16)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 7]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    /* Dashed links from every client to the aggregator. */
+    ctx.save();
+    for (const c of clients) {
+      const pos = positions.get(c);
+      const k = curve(c, pos);
+      const mix = c.hoverMix;
+      const bad = c.color === "red";
+      ctx.beginPath();
+      ctx.moveTo(k.sx, k.sy);
+      ctx.quadraticCurveTo(k.cx, k.cy, k.ex, k.ey);
+      ctx.strokeStyle = `rgba(${COLORS[c.color].rgb},${(bad ? 0.34 : 0.22) + mix * 0.42})`;
+      ctx.lineWidth = (bad ? 1.2 : 1) + mix * 1.1;
+      ctx.setLineDash([3, 5]);
+      ctx.lineDashOffset = -clock * 14;
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    ctx.save();
+    for (const m of motes) {
+      const a = m.a * (0.55 + 0.45 * Math.sin(m.tw));
+      ctx.fillStyle = `rgba(172,184,255,${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const ordered = [...clients].sort((a, b) => positions.get(a).depth - positions.get(b).depth);
+    for (const c of ordered) {
+      const pos = positions.get(c);
+      const col = COLORS[c.color];
+      const near = 0.72 + 0.28 * (pos.depth + 1) / 2;
+      const hover = c.hoverMix;
+      const radius = (8.2 + hover * 3.2 + c.flash * 1.2) * S;
+      const alpha = Math.min(1, near + 0.12);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const gs = (40 + hover * 32) * S;
+      ctx.globalAlpha = (0.22 + hover * 0.38 + c.flash * 0.16) * alpha;
+      ctx.drawImage(glow[c.color], pos.x - gs, pos.y - gs, gs * 2, gs * 2);
+      ctx.restore();
+
+      if (c.flash > 0.02) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(${col.rgb},${(c.flash * 0.5).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, radius + (1 - c.flash) * 20 * S, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (hover > 0.02) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(${col.rgb},${(hover * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 5]);
+        ctx.lineDashOffset = -clock * 22;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, radius + 11 * S, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      hexPath(pos.x, pos.y, radius, 0);
+      ctx.fillStyle = "rgba(9,12,27,.88)";
+      ctx.fill();
+      ctx.strokeStyle = col.main;
+      ctx.lineWidth = 1.5 + hover * 0.8;
+      ctx.stroke();
+      hexPath(pos.x, pos.y, radius * 0.46, 0);
+      ctx.fillStyle = col.bright;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of packets) {
+      if (p.p < 0 || p.p > 1) continue;
+      const pos = positions.get(p.client);
+      const k = curve(p.client, pos);
+      const col = COLORS[p.color];
+      const trail = [0.10, 0.075, 0.05, 0.025];
+      const tailAlpha = [0.05, 0.10, 0.18, 0.34];
+      for (let i = 0; i < trail.length; i++) {
+        const t = p.p - trail[i];
+        if (t < 0) continue;
+        const pt = curvePoint(k, t);
+        const r = (2.2 + i * 0.9) * S * p.size;
+        ctx.globalAlpha = tailAlpha[i];
+        ctx.drawImage(glow[p.color], pt.x - r * 2.6, pt.y - r * 2.6, r * 5.2, r * 5.2);
+      }
+      const head = curvePoint(k, p.p);
+      const hs = 24 * S * p.size;
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(glow[p.color], head.x - hs, head.y - hs, hs * 2, hs * 2);
+      ctx.globalAlpha = 0.95;
+      ctx.save();
+      ctx.translate(head.x, head.y);
+      ctx.rotate(Math.PI / 4 + p.wobble * 0.15);
+      const side = (2.4 + p.size * 1.3) * S;
+      ctx.fillStyle = col.bright;
+      ctx.fillRect(-side, -side, side * 2, side * 2);
+      ctx.strokeStyle = col.main;
+      ctx.lineWidth = 1.2 * S;
+      ctx.strokeRect(-side, -side, side * 2, side * 2);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    ctx.save();
+    for (const r of ripples) {
+      ctx.strokeStyle = `rgba(${COLORS[r.color].rgb},${(r.life * 0.34).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /*---------- aggregator ----------*/
+    const pulse = server.pulse;
+    const coreR = (35 + pulse * 4) * S;
+    ctx.save();
+    ctx.translate(server.x, server.y);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const cs = 176 * S;
+    ctx.globalAlpha = 0.28 + pulse * 0.1;
+    ctx.drawImage(glow.iris, -cs, -cs, cs * 2, cs * 2);
+    ctx.globalAlpha = 0.18 + pulse * 0.12;
+    ctx.drawImage(glow.aqua, -cs * 0.7, -cs * 0.7, cs * 1.4, cs * 1.4);
+    ctx.restore();
+
+    ctx.save();
+    ctx.rotate(server.spin * 0.4);
+    ctx.strokeStyle = "rgba(79,224,200,.46)";
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 12]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 74 * S, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(79,224,200,.9)";
+    for (let i = 0; i < 3; i++) {
+      const a = i * TAU / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 74 * S, Math.sin(a) * 74 * S, 2.2 * S, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.rotate(-server.spin);
+    ctx.strokeStyle = "rgba(140,130,255,.52)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 55 * S, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    const grad = ctx.createLinearGradient(-coreR, -coreR, coreR, coreR);
+    grad.addColorStop(0, "#8b80ff");
+    grad.addColorStop(0.55, "#5848dd");
+    grad.addColorStop(1, "#2c2b7f");
+    hexPath(0, 0, coreR, 0);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(226,222,255,.9)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    hexPath(0, 0, coreR * 0.74, 0);
+    ctx.strokeStyle = "rgba(226,222,255,.32)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(244,246,255,.92)";
+    ctx.lineWidth = 1.5 * S;
+    ctx.lineJoin = "round";
+    for (let i = 0; i < 3; i++) {
+      const yy = (-8 + i * 7.5) * S;
+      const ww = (12 - Math.abs(i - 1) * 1.4) * S;
+      ctx.beginPath();
+      ctx.moveTo(-ww, yy);
+      ctx.lineTo(0, yy + 5 * S);
+      ctx.lineTo(ww, yy);
+      ctx.stroke();
+    }
+
+    ctx.font = `700 ${Math.round(9 * Math.max(0.9, S))}px ui-monospace, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(185,194,235,.78)";
+    ctx.fillText("AGGREGATOR 0", 0, 74 * S + 22);
+    ctx.fillStyle = "rgba(79,224,200,.82)";
+    ctx.fillText("ROUND " + String(round).padStart(3, "0"), 0, 74 * S + 36);
+
+    ctx.restore();
+  }
+
+  function updateHud(force = false) {
+    if (!force && hudClock < 0.12) return;
+    hudClock = 0;
+    hudFlight.textContent = String(packets.filter(p => p.p >= 0).length).padStart(2, "0");
+    hudRound.textContent = String(round).padStart(3, "0");
+  }
+
+  function updateTip() {
+    if (!hovered || currentView !== "results") {
+      tip.classList.remove("show");
+      return;
+    }
+    const pos = clientPosition(hovered);
+    tip.classList.add("show");
+    tipDot.className = hovered.color;
+    tipText.textContent = "Client " + String(hovered.id + 1).padStart(2, "0") + " → Aggregator";
+    const x = Math.min(W - tip.offsetWidth - 12, Math.max(12, pos.x - window.scrollX + 16 * S));
+    const y = Math.max(12, pos.y - window.scrollY - 40 * S);
+    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    hudClock += dt;
+    updateHud();
+    updateTip();
+    if (!reducedQuery.matches) requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (reducedQuery.matches) {
+      update(0);
+      draw();
+      updateHud(true);
+    } else {
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+  }
+
+  function onPointerMove(event) {
+    pointer.x = event.clientX + window.scrollX;
+    pointer.y = event.clientY + window.scrollY;
+    pointer.active = true;
+    if (reducedQuery.matches) {
+      update(0);
+      draw();
+      updateTip();
+    }
+  }
+  function onPointerLeave() {
+    pointer.active = false;
+    if (reducedQuery.matches) {
+      hovered = null;
+      updateTip();
+    }
+  }
+  function onPointerDown(event) {
+    if (currentView !== "results") return;
+    if (event.target && event.target.closest && event.target.closest("button,a,input,select,textarea,summary")) return;
+    const x = event.clientX + window.scrollX, y = event.clientY + window.scrollY;
+    let target = null, best = 56 * S + 18;
+    for (const c of clients) {
+      const pos = clientPosition(c);
+      const d = Math.hypot(pos.x - x, pos.y - y);
+      if (d < best) { best = d; target = c; }
+    }
+    if (target) {
+      emit(target, 5, 0.12, 1.35);
+      target.flash = 1;
+      server.pulse = Math.min(1.5, server.pulse + 0.18);
+      if (reducedQuery.matches) { draw(); updateHud(true); }
+    }
+  }
+
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+  window.addEventListener("pointerdown", onPointerDown, { passive: true });
+  document.getElementById("send-all").addEventListener("click", (event) => {
+    event.preventDefault();
+    burstAll();
+    if (reducedQuery.matches) { update(0); draw(); updateHud(true); }
+    showView("results");
+  });
+  reducedQuery.addEventListener("change", () => {
+    if (reducedQuery.matches) { update(0); draw(); }
+    else { last = performance.now(); requestAnimationFrame(frame); }
+  });
+
+  resize();
+  syncAll();
+  start();
+  placeIndicator(true);
+  window.addEventListener("load", () => placeIndicator(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeIndicator(true));
+  /* demo: start on Results, but allow deep links like #designer or #study */
+  if (location.hash && ["designer", "study"].includes(location.hash.slice(1))) showView(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
