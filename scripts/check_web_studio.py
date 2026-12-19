@@ -59,6 +59,7 @@ def check_browser(origin, root, engine="chromium"):
     with sync_playwright() as p:
         browser = getattr(p, engine).launch()
         page = browser.new_page(viewport={"width": 1280, "height": 850})
+        page.emulate_media(reduced_motion="reduce")
         errors, requests = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda req: requests.append((req.method, req.url)))
