@@ -87,6 +87,48 @@ def check_browser(origin, root, engine="chromium"):
         report = page.locator("#research-explorer")
         report.locator('[data-view="report"]').click()
         expect(report.locator("canvas")).to_be_visible()
+        def matrix_preview_color():
+            return page.evaluate("""() => {
+                const canvas=document.querySelector('#research-explorer canvas'),ctx=canvas.getContext('2d');
+                const x=Math.round((190+20)*1.5),y=Math.round((341+20)*1.5);
+                const actual=[...ctx.getImageData(x,y,1,1).data].slice(0,3);
+                const dark=document.documentElement.dataset.theme==='dark';
+                const expected=WebReport.blues(1,dark).bg.match(/\\d+/g).map(Number);
+                return {dark,actual,expected};
+            }""")
+        assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+        assert matrix_preview_color()["actual"] == matrix_preview_color()["expected"]
+        # A normalized HTML matrix keeps both palettes in CSS variables, so a
+        # theme switch updates already-rendered cells without reloading results.
+        html_matrix = page.evaluate("""() => {
+            const grid=document.createElement('div');grid.className='manual-matrix-grid';grid.id='matrix-theme-check';
+            const root=document.querySelector('#results');root.append(grid);
+            grid.append(matrixView(['benign','dos'],[[.5,.5],[.25,.75]],'theme check',true));
+            const cell=grid.querySelector('.matrix-cell');
+            return getComputedStyle(cell).backgroundColor;
+        }""")
+        layouts = page.evaluate("""() => {
+            const root=document.querySelector('#results');
+            return [2,5,16].map(n=>{
+                const grid=document.createElement('div');grid.className='manual-matrix-grid';grid.style.width='100%';
+                const labels=Array.from({length:n},(_,i)=>'class '+i);
+                grid.append(matrixView(labels,labels.map((_,i)=>labels.map((__,j)=>i===j?1:0)),'layout '+n,true));
+                root.append(grid);
+                const a=grid.getBoundingClientRect(),b=grid.firstElementChild.getBoundingClientRect();
+                const offset=Math.abs((a.left+a.width/2)-(b.left+b.width/2));grid.remove();
+                return {classes:n,offset};
+            });
+        }""")
+        assert all(item["offset"] < 2 for item in layouts), layouts
+        page.locator("#web-theme").click()
+        expect(page.locator("html")).to_have_attribute("data-theme", "light")
+        light_preview = matrix_preview_color()
+        assert light_preview["dark"] is False and light_preview["actual"] == light_preview["expected"], light_preview
+        light_html_matrix = page.locator("#matrix-theme-check .matrix-cell").evaluate("el=>getComputedStyle(el).backgroundColor")
+        assert light_html_matrix != html_matrix, (html_matrix, light_html_matrix)
+        page.locator("#web-theme").click()
+        expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+        page.locator("#matrix-theme-check").evaluate("el=>el.remove()")
         for mode in ("one", "all"):
             print(f"Checking {engine} PDF export ({mode})", flush=True)
             try:

@@ -7,11 +7,13 @@ const WebReport = (() => {
   const fmt=(n,d=2)=>n.toLocaleString(currentLanguage,{maximumFractionDigits:d,minimumFractionDigits:d});
   const percent=v=>!finite(v)?"—":v===0?"0%":v===1?"100%":v<.001?"<"+fmt(.1,1)+"%":v>.999?">"+fmt(99.9,1)+"%":fmt(100*v,1)+"%";
   const ink="#142e49",muted="#425c74",blue="#1364b5",red="#bc4c2b";
-  function blues(v){
+  function blues(v,dark=document.documentElement.dataset.theme==="dark"){
     const p=Math.sqrt(Math.min(1,Math.max(0,v)));
-    const [r,g,b]=[239-233*p,248-182*p,255-113*p].map(Math.round);
-    return {bg:"rgb("+[r,g,b]+")",fg:p>.67?"#ffffff":"#061529"};
+    const [r,g,b]=(dark?[26+54*p,30+82*p,48+162*p]:[239-233*p,248-182*p,255-113*p]).map(Math.round);
+    return {bg:"rgb("+[r,g,b]+")",fg:dark?"#f5f7ff":p>.67?"#ffffff":"#061529"};
   }
+  const previews=new Set();
+  function refresh(){for(const draw of previews){if(draw.host.isConnected)draw();else previews.delete(draw);}}
   function metrics(n){
     return [
       ["macro_f1","Macro-F1"],["accuracy",t("Accuracy","Accuratezza")],
@@ -100,7 +102,7 @@ const WebReport = (() => {
     return [part.filter(Boolean).join("   ·   "),detail.join("   ·   ")];
   }
   // One drawing for preview and export. Print at about 300 dpi on A4 landscape.
-  function draw(canvas,s,page,scale){
+  function draw(canvas,s,page,scale,dark=false){
     const W=1200,H=849;
     canvas.width=W*scale;canvas.height=H*scale;
     const ctx=canvas.getContext("2d",{alpha:false});
@@ -125,7 +127,7 @@ const WebReport = (() => {
       text(split,42,167,18,blue,700);
       text(t("Actual ↓   Predicted →","Reale ↓   Predetta →"),42,195,16,muted);
       const width=n<=5?820:912,height=n<=5?445:493;
-      const x=n<=5?245:180,y=786-height,w=width/n,h=height/n;
+      const x=(W-width)/2,y=786-height,w=width/n,h=height/n;
       const showSupport=page.support.every(finite);
       if(showSupport)text("n",1167,y-14,16,muted,600,"right",50);
       for(let i=0;i<n;i++){
@@ -137,14 +139,14 @@ const WebReport = (() => {
         if(n>5)ctx.rotate(-Math.PI*.33);
         text(labels[i],0,0,size,ink,600,n<=5?"center":"left",n<=5?w-8:132);ctx.restore();
         for(let j=0;j<n;j++){
-          const v=page.cells[i][j],colors=finite(v)?blues(v):{bg:"#f0f1f3",fg:muted};
+          const v=page.cells[i][j],colors=finite(v)?blues(v,dark):{bg:"#f0f1f3",fg:muted};
           rect(x+j*w+1,y+i*h+1,w-2,h-2,colors.bg);
           text(percent(v),x+(j+.5)*w,cy,n<=5?23:Math.min(15,h*.66),colors.fg,600,"center",w-6);
         }
       }
       text(t("Row percentages · — no support","Percentuali per riga · — classe senza esempi")+
         (showSupport?t(" · n = samples per seed"," · n = esempi per seed"):""),42,819,16,muted);
-      for(let i=0;i<100;i++)rect(836+2.6*i,812,3,14,blues(i/99).bg);
+      for(let i=0;i<100;i++)rect(836+2.6*i,812,3,14,blues(i/99,dark).bg);
       text("0%",825,819,15,ink,400,"right",60);text("100%",1106,819,15);
       return;
     }
@@ -272,8 +274,9 @@ const WebReport = (() => {
       if(!page)return;
       canvas.classList.toggle("large-matrix",!!page.cells&&s.labels.length>8);
       canvas.setAttribute("aria-label",page.title+" · "+metadata(s,page.config||s.cfg).join(" · "));
-      draw(canvas,s,page,1.5);
+      draw(canvas,s,page,1.5,document.documentElement.dataset.theme==="dark");
     }
+    preview.host=host;previews.add(preview);
     function update(){
       const selected=chart.select.value,matrices=s.matrices(Number(split.select.value));
       list=[...s.pages,...matrices];
@@ -320,5 +323,5 @@ const WebReport = (() => {
     });
     return el;
   }
-  return {mount,panel,study,blues,percent};
+  return {mount,panel,study,blues,percent,refresh};
 })();

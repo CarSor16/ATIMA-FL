@@ -445,3 +445,10 @@ body.is-hovering-client{cursor:pointer}
 .web-viewer .report-controls button{width:auto;max-width:100%}
 .web-viewer .report-panel>summary{cursor:pointer;color:var(--iris);padding:12px 0}
 .web-viewer .manual-matrix-grid:has(tr>td:nth-child(11)){grid-template-columns:1fr}
+.web-viewer .theme-matrix-cell{background-color:var(--matrix-light-bg);color:var(--matrix-light-fg)}
+html[data-theme="dark"] .web-viewer .theme-matrix-cell{background-color:var(--matrix-dark-bg);color:var(--matrix-dark-fg)}
+.web-viewer .manual-matrix-grid{justify-items:center;align-items:start}
+.web-viewer .manual-matrix-grid>.manual-matrix{width:fit-content;max-width:100%;justify-self:center}
+.web-viewer .manual-matrix-grid>.manual-matrix:only-child{grid-column:1/-1}
+.web-viewer .manual-matrix-grid>.manual-matrix:last-child:nth-child(3){grid-column:1/-1;margin-inline:auto}
+.web-viewer .manual-matrix-grid .result-table-scroll{width:max-content;max-width:100%;margin-inline:auto}

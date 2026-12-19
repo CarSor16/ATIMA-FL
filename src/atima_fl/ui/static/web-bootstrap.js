@@ -67,6 +67,7 @@ function startStaticViewer(){
   const themeButton=$("web-theme");
   function applyTheme(theme){
     document.documentElement.dataset.theme=theme;
+    WebReport.refresh();
     const label=uiText(theme==="dark"?"Light mode":"Dark mode");
     const labelEl=$("theme-label"),symbolEl=$("theme-symbol");
     if(labelEl)labelEl.textContent=label;else themeButton.textContent=label;

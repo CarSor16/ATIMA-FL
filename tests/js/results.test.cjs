@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const base=path.resolve(__dirname,"../../src/atima_fl/ui/static");
 class Element{
-  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.dataset={};this.style={};this.listeners={};this.className="";this._text="";this._value="";this.checked=false;this.disabled=false;this.classList={toggle:(name,force)=>{let tokens=new Set(this.className.split(/\s+/).filter(Boolean));const enabled=force??!tokens.has(name);enabled?tokens.add(name):tokens.delete(name);this.className=[...tokens].join(" ");return enabled;},add:name=>this.classList.toggle(name,true),contains:name=>this.className.split(/\s+/).includes(name)};}
+  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.dataset={};this.style={setProperty:(name,value)=>{this.style[name]=String(value);}};this.listeners={};this.className="";this._text="";this._value="";this.checked=false;this.disabled=false;this.classList={toggle:(name,force)=>{let tokens=new Set(this.className.split(/\s+/).filter(Boolean));const enabled=force??!tokens.has(name);enabled?tokens.add(name):tokens.delete(name);this.className=[...tokens].join(" ");return enabled;},add:name=>this.classList.toggle(name,true),contains:name=>this.className.split(/\s+/).includes(name)};}
   append(...nodes){for(const child of nodes){child.parentElement=this;this.children.push(child);}}
   replaceChildren(...nodes){this.children=[];this._text="";this.append(...nodes);}
   set textContent(value){this._text=String(value);this.children=[];}
@@ -309,6 +309,12 @@ check("cohort CSV protects text cells and requires audited confusion axes",()=>{
   assert.ok(!JSON.stringify(rows).includes("CleanSeed0"));
 });
 for(const name of ["recovery-study.js","web-report.js"])vm.runInContext(fs.readFileSync(path.join(base,name),"utf8"),context);
+check("confusion-matrix gradients provide readable light and dark palettes",()=>{
+  const light=plain(evaluate("WebReport.blues(.5,false)")),dark=plain(evaluate("WebReport.blues(.5,true)"));
+  assert.notEqual(light.bg,dark.bg);assert.equal(dark.fg,"#f5f7ff");
+  assert.equal(plain(evaluate("WebReport.blues(0,true)")).bg,"rgb(26,30,48)");
+  assert.equal(plain(evaluate("WebReport.blues(1,true)")).fg,"#f5f7ff");
+});
 check("resolved paired rounds match an implicit cap but reject contradictory evidence",()=>{
   const key=n=>({seed_condition:{key:JSON.stringify({config:{paired_rounds:n},round:50})}});
   const protocol=evaluate("RecoveryStudy.protocol");

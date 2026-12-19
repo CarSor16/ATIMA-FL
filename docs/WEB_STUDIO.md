@@ -7,10 +7,11 @@ The Python Studio and Runtime remain supported independently.
 
 Select a local results folder. Open **Charts & PDF** on a matched experiment,
 in the multi-seed summary or inside an individual report. Pick a chart, then
-download one PDF page or all available charts for that selection. The preview
-and PDF use the same drawing on white A4 landscape pages. Files are created
-in memory on this device. No raw metadata, paths or experiment files are
-embedded. Class labels and the configuration printed on each page are visible.
+download one PDF page or all available charts for that selection. Matrix
+previews follow the selected light/dark theme; exported PDFs use the light
+palette on white A4 landscape pages. Files are created in memory on this device.
+No raw metadata, paths or experiment files are embedded. Class labels and the
+configuration printed on each page are visible.
 
 The lines show validation rounds, with the recorded attack window shaded.
 Final test values are separate. Missing rounds break lines. A mean uses all

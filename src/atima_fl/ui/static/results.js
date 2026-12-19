@@ -416,10 +416,14 @@ function matrixView(classes,matrix,title,normalized=false,difference=false){
       // Neutral blue/purple differences: cell changes are not classifier judgments.
       const rgb=difference?(value<0?"153,126,192":"83,153,198"):"82,159,151";
       cell.style.backgroundColor=numeric(value)?"rgba("+rgb+","+(.06+.6*Math.abs(value)/maximum).toFixed(3)+")":"transparent";
-      if(!difference&&normalized&&numeric(value)&&typeof WebReport!=="undefined"){
-        const colors=WebReport.blues(value);
-        cell.style.backgroundColor=colors.bg;cell.style.color=colors.fg;
-        cell.textContent=WebReport.percent(value);
+      if(!difference&&numeric(value)&&typeof WebReport!=="undefined"){
+        const ratio=normalized?value:maximum?Math.max(0,value)/maximum:0;
+        const light=WebReport.blues(ratio,false),dark=WebReport.blues(ratio,true);
+        cell.classList.add("theme-matrix-cell");
+        for(const [key,color] of [["light-bg",light.bg],["light-fg",light.fg],["dark-bg",dark.bg],["dark-fg",dark.fg]])
+          cell.style.setProperty("--matrix-"+key,color);
+        cell.style.backgroundColor="";
+        if(normalized)cell.textContent=WebReport.percent(value);
       }
       cell.title=classes[i]+" → "+classes[j]+": "+cell.textContent;
       cell.setAttribute("aria-label",cell.title);cell.tabIndex=0;tr.append(cell);
