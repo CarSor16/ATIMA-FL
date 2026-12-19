@@ -71,7 +71,7 @@ def check_browser(origin, root, engine="chromium"):
         # Block every request after the static assets have loaded.
         page.route("**/*", lambda route: route.abort())
         count = len(requests)
-        page.locator("#web-designer summary").click()
+        page.locator("#web-designer > summary").click()
         assert page.locator("#web-design-seed-range").is_hidden()
         assert page.locator("#web-design-seed").is_visible()
         assert page.locator("#web-design-components .parameter-guide").count() == 8
@@ -95,7 +95,7 @@ def check_browser(origin, root, engine="chromium"):
             page.locator("#web-design-download").click()
         batch = json.loads(Path(batch_event.value.path()).read_text(encoding="utf-8"))
         assert batch["seeds"] == list(range(10, 20))
-        page.locator("#web-designer summary").click()
+        page.locator("#web-designer > summary").click()
         page.locator("#local-results-folder").set_input_files(str(root))
         expect(page.locator("#local-results-status")).to_contain_text("4 experiments read locally", timeout=60000)
         report = page.locator("#research-explorer")
