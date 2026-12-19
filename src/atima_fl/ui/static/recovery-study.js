@@ -56,6 +56,11 @@ const RecoveryStudy=(()=>{
     const raw=run.seed_condition?.key;
     if(!raw)return null;
     const x=JSON.parse(raw);
+    // Runtime resolves 0 to the paired control's last valid round. Only the
+    // observed length can replace that sentinel, never a conflicting cap.
+    const cap=x.config.paired_rounds;
+    if(cap!==undefined&&cap!==0&&cap!==x.round)return null;
+    delete x.config.paired_rounds;
     delete x.attack_source;
     for(const k of ["attack","attack_params","malicious_clients","attack_start","attack_end"])delete x.config[k];
     if(ignoreMethod){
@@ -163,5 +168,6 @@ const RecoveryStudy=(()=>{
     }
     return result;
   }
-  return {cohorts,prepare,protocol,delta,mean,complete,calibration,quantile,track,series,transitions,matrices,metrics};
+  return {cohorts,prepare,protocol,delta,mean,complete,calibration,quantile,track,series,transitions,matrices,metrics,
+    benignIndex,evidence,rates};
 })();

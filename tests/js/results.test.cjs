@@ -308,4 +308,35 @@ check("cohort CSV protects text cells and requires audited confusion axes",()=>{
   assert.equal(rows[0][9],"Matched clean mean");
   assert.ok(!JSON.stringify(rows).includes("CleanSeed0"));
 });
+for(const name of ["recovery-study.js","web-report.js"])vm.runInContext(fs.readFileSync(path.join(base,name),"utf8"),context);
+check("resolved paired rounds match an implicit cap but reject contradictory evidence",()=>{
+  const key=n=>({seed_condition:{key:JSON.stringify({config:{paired_rounds:n},round:50})}});
+  const protocol=evaluate("RecoveryStudy.protocol");
+  assert.equal(protocol(key(0)),protocol(key(50)));
+  assert.equal(protocol(key(49)),null);
+});
+check("report separates misses, false alarms and wrong subtypes, including reordered benign",()=>{
+  const row={samples:20,per_class:{dos:{support:10},benign:{support:6},scan:{support:4}},
+    confusion_matrix:[[5,2,3],[1,4,1],[1,0,3]]};
+  const r={...run("test"),classes:["dos","benign","scan"],metrics:{test:row},history:[{...row,round:2}]};
+  const report=evaluate("WebReport.study")([r]),get=k=>report.pages.find(p=>p.key===k).lines[0].test;
+  assert.ok(Math.abs(get("miss")-2/14)<1e-10);
+  assert.ok(Math.abs(get("type")-4/14)<1e-10);
+  assert.ok(Math.abs(get("alarm")-2/6)<1e-10);
+  assert.equal(report.matrices(2)[0].cells[0][2],.3);
+  assert.equal(report.matrices(1).length,0);
+  row.samples=21;
+  assert.equal(report.matrices(0).length,0);
+});
+check("report weights seeds equally, keeps missing rounds and empty rows unavailable",()=>{
+  const r=run("a"),b=run("b");
+  b.config.seed=2;b.metrics.test.confusion_matrix=[[1,0],[0,0]];
+  b.metrics.test.samples=1;b.metrics.test.per_class.benign.support=1;b.metrics.test.per_class.dos.support=0;
+  b.history.shift();
+  const s=evaluate("WebReport.study")([r,b]);
+  assert.equal(s.pages.find(p=>p.key==="macro_f1").lines[0].points[0][1],null);
+  assert.ok(Math.abs(s.matrices(0)[0].cells[0][0]-5/6)<1e-10);
+  assert.equal(s.matrices(0)[0].cells[1][1],null);
+  assert.ok(!s.pages.some(p=>p.key==="type"));
+});
 console.log(checks+" functional Results checks passed.");

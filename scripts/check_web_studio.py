@@ -84,6 +84,17 @@ def check_browser(origin, root, engine="chromium"):
         page.locator("#web-designer summary").click()
         page.locator("#local-results-folder").set_input_files(str(root))
         expect(page.locator("#local-results-status")).to_contain_text("4 experiments read locally", timeout=60000)
+        report = page.locator("#research-explorer")
+        report.locator('[data-view="report"]').click()
+        expect(report.locator("canvas")).to_be_visible()
+        for mode in ("one", "all"):
+            with page.expect_download() as exported:
+                report.locator(f'[data-pdf="{mode}"]').click()
+            payload = Path(exported.value.path()).read_bytes()
+            assert payload.startswith(b"%PDF-1.4") and payload.rstrip().endswith(b"%%EOF")
+            pages = payload.count(b"/Type /Page ")
+            assert pages == (1 if mode == "one" else report.locator(".report-controls select").first.locator("option").count())
+            assert str(root).encode() not in payload
         page.locator("#seed-results-panel > summary").click()
         expect(page.locator("#seed-analysis-output")).to_contain_text("2/2")
         expect(page.locator("#seed-analysis-output")).to_contain_text("Metadata-matched attack minus clean")

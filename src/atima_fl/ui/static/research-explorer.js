@@ -275,7 +275,7 @@ const ResearchExplorer=(()=>{
       stats.textContent=g.pairs.length+"/"+g.expected+" "+t("paired seeds","seed appaiati")+" · "+new Set(g.pairs.map(p=>p.clean.id)).size+" No Attack · "+t("Attack","Attacco")+" R"+c.attack_start+"–"+end;
       draw();
     }
-    const tabs=[["recovery",t("Recovery","Recupero")],["patterns",t("Class errors","Errori tra classi")],["defenses",t("Defenses","Difese")],["coverage",t("Coverage","Copertura")]];
+    const tabs=[["recovery",t("Recovery","Recupero")],["patterns",t("Class errors","Errori tra classi")],["defenses",t("Defenses","Difese")],["coverage",t("Coverage","Copertura")],["report",t("Charts & PDF","Grafici e PDF")]];
     for(const [id,label] of tabs){
       const b=button(label,()=>{active=id;draw();},"rx-tab");b.dataset.view=id;nav.append(b);
     }
@@ -284,6 +284,10 @@ const ResearchExplorer=(()=>{
       const index=Array.from(content.querySelectorAll(controls)).indexOf(focused);
       for(const b of nav.children)b.setAttribute("aria-pressed",String(b.dataset.view===active));
       content.replaceChildren();tools.replaceChildren();
+      if(active==="report"){
+        WebReport.mount(content,g.pairs.map(p=>p.run),g.pairs.map(p=>p.clean));
+        return;
+      }
       const s=R.prepare(g,active==="patterns"?state.omit:new Set()),rows=[];
       if(active==="recovery")drawRecovery(content,s,state,draw,rows);
       if(active==="patterns")patterns(content,s,state,draw,rows);

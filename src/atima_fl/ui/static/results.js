@@ -110,7 +110,7 @@ function checkControl(title,checked){
   return {label,input};
 }
 const chartPreferences=new Map(),classMetricPreferences=new Map();
-let matrixNormalized=false;
+let matrixNormalized=true;
 function roundChart(value,baseline,manual=false,alignedClasses=true){
   const section=node("section",undefined,"result-section");
   section.append(node("h4","Validation metrics by round"),node("p","Validation history only · no smoothing or interpolation."));
@@ -416,7 +416,12 @@ function matrixView(classes,matrix,title,normalized=false,difference=false){
       // Neutral blue/purple differences: cell changes are not classifier judgments.
       const rgb=difference?(value<0?"153,126,192":"83,153,198"):"82,159,151";
       cell.style.backgroundColor=numeric(value)?"rgba("+rgb+","+(.06+.6*Math.abs(value)/maximum).toFixed(3)+")":"transparent";
-      cell.title=classes[i]+" → "+classes[j]+": "+text;
+      if(!difference&&normalized&&numeric(value)&&typeof WebReport!=="undefined"){
+        const colors=WebReport.blues(value);
+        cell.style.backgroundColor=colors.bg;cell.style.color=colors.fg;
+        cell.textContent=WebReport.percent(value);
+      }
+      cell.title=classes[i]+" → "+classes[j]+": "+cell.textContent;
       cell.setAttribute("aria-label",cell.title);cell.tabIndex=0;tr.append(cell);
     }
     body.append(tr);
@@ -932,6 +937,7 @@ function seedSummary(root,runs,allRuns){
   const exportButton=node("button","Export aggregate metrics CSV","secondary");exportButton.type="button";
   exportButton.addEventListener("click",()=>downloadResearchCSV(cohortReportRows(runs,allRuns),"atima_cohort_metrics.csv"));
   root.append(exportButton,node("p","CSV contains summary metrics and counts, not local paths, manifests or raw data. Proportion values are fractions, not percentages.","helper"));
+  if(typeof WebReport!=="undefined")root.append(WebReport.panel(runs));
   const headings=["Metric","Mean","SD","Min","Max","Available seeds"];
   const final=node("section",undefined,"seed-block");
   final.append(node("h4","Final test metrics across seeds"),dataTable(headings,seedMetricRows(runs,[
@@ -1141,6 +1147,7 @@ function renderResults(values){
       const content=node("div",undefined,"result-report-content"),metric=testMetrics(value);
       if(metric)content.append(node("h4","Final test metrics"),metricCards(metric));
       else content.append(node("p","Final test metrics are not available for this run."));
+      if(typeof WebReport!=="undefined")content.append(WebReport.panel([value]));
       content.append(perClassAnalysis(value,null,false),matrixAnalysis(value,null,false),roundChart(value,null));
       const configuration=node("details",undefined,"result-raw");
       configuration.append(node("summary","Recorded configuration (including attack parameters)"),

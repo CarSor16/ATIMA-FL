@@ -437,3 +437,11 @@ body.is-hovering-client{cursor:pointer}
 @media(prefers-reduced-motion:reduce){
   .aurora,.grid-plane,.hint-dot,body.web-viewer .topo .link,body.web-viewer .topo .node,body.web-viewer .topo .pulse,body.web-viewer .topo .ring,body.web-viewer .topo .ring-rev{animation:none!important}
 }
+.web-viewer .report-preview{overflow:auto;max-width:100%;margin:16px 0;border-radius:10px}
+.web-viewer .report-preview canvas{display:block;width:100%;min-width:660px}
+.web-viewer .report-preview canvas.large-matrix{min-width:1100px}
+.web-viewer .report-controls label{min-width:0;max-width:100%}
+.web-viewer .report-controls select{max-width:100%;width:100%}
+.web-viewer .report-controls button{width:auto;max-width:100%}
+.web-viewer .report-panel>summary{cursor:pointer;color:var(--iris);padding:12px 0}
+.web-viewer .manual-matrix-grid:has(tr>td:nth-child(11)){grid-template-columns:1fr}

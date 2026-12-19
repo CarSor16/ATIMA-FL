@@ -3,6 +3,37 @@
 A static, local-first Results Explorer, draft Designer and Study Exchange for federated intrusion-detection research.
 The Python Studio and Runtime remain supported independently.
 
+## Charts & PDF
+
+Select a local results folder. Open **Charts & PDF** on a matched experiment,
+in the multi-seed summary or inside an individual report. Pick a chart, then
+download one PDF page or all available charts for that selection. The preview
+and PDF use the same drawing on white A4 landscape pages. Files are created
+in memory on this device. No raw metadata, paths or experiment files are
+embedded. Class labels and the configuration printed on each page are visible.
+
+The lines show validation rounds, with the recorded attack window shaded.
+Final test values are separate. Missing rounds break lines. A mean uses all
+selected seeds with equal weight and is unavailable if one is missing. In the
+paired view each arm uses the same matched seeds. The runtime treats a paired
+round cap of zero as automatic. The viewer accepts an explicit cap only when it
+matches the observed run length.
+
+The ten charts cover Macro-F1, accuracy, balanced accuracy, macro precision,
+weighted F1, MCC, loss and three intrusion-detection measures. Misses count
+intrusions predicted benign over all intrusions. False alarms count benign
+examples predicted as intrusions over all benign examples. Wrong subtype counts
+intrusions assigned another intrusion class over all intrusions. In binary tasks
+the last measure becomes alert precision, the fraction of alerts that are true
+intrusions. These rates require a unique Benign or Normal label and a validated
+confusion matrix. Unavailable metrics are omitted.
+
+Choose **Final test** or a validation round for the matrix pages. Each row is
+the true class, normalized before averaging across seeds. A dash marks missing
+support. The last column gives the number of examples per seed when identical.
+The paired PDF includes one matrix per arm. The matrix selector has no effect
+on the validation curves or final test scores.
+
 ## Build and audit
 
 From the repository root, using Python 3.12:
