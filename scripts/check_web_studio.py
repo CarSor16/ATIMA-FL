@@ -124,7 +124,7 @@ def check_browser(origin, root, engine="chromium"):
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
         light_preview = matrix_preview_color()
         assert light_preview["dark"] is False and light_preview["actual"] == light_preview["expected"], light_preview
-        light_html_matrix = page.locator("#matrix-theme-check .matrix-cell").evaluate("el=>getComputedStyle(el).backgroundColor")
+        light_html_matrix = page.locator("#matrix-theme-check .matrix-cell").first.evaluate("el=>getComputedStyle(el).backgroundColor")
         assert light_html_matrix != html_matrix, (html_matrix, light_html_matrix)
         page.locator("#web-theme").click()
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
