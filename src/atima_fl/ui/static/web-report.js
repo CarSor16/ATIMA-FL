@@ -12,8 +12,7 @@ const WebReport = (() => {
     const [r,g,b]=(dark?[26+54*p,30+82*p,48+162*p]:[239-233*p,248-182*p,255-113*p]).map(Math.round);
     return {bg:"rgb("+[r,g,b]+")",fg:dark?"#f5f7ff":p>.67?"#ffffff":"#061529"};
   }
-  const previews=new Set();
-  function refresh(){for(const draw of previews){if(draw.host.isConnected)draw();else previews.delete(draw);}}
+  function refresh(){for(const canvas of document.querySelectorAll(".report-preview canvas"))canvas.atimaRefresh?.();}
   function metrics(n){
     return [
       ["macro_f1","Macro-F1"],["accuracy",t("Accuracy","Accuratezza")],
@@ -276,7 +275,7 @@ const WebReport = (() => {
       canvas.setAttribute("aria-label",page.title+" · "+metadata(s,page.config||s.cfg).join(" · "));
       draw(canvas,s,page,1.5,document.documentElement.dataset.theme==="dark");
     }
-    preview.host=host;previews.add(preview);
+    canvas.atimaRefresh=preview;
     function update(){
       const selected=chart.select.value,matrices=s.matrices(Number(split.select.value));
       list=[...s.pages,...matrices];
