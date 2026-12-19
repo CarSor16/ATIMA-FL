@@ -215,7 +215,7 @@ const WebReport = (() => {
 
   // Embed one opaque JPEG per page. PDF structure contains only fixed commands
   // and numeric offsets. All imported strings are drawn as pixels, never PDF syntax.
-  async function pdf(s,pages){
+  function pdf(s,pages){
     const chunks=[],offsets=[0],canvas=document.createElement("canvas");
     let bytes=0;
     function write(part){
@@ -230,13 +230,17 @@ const WebReport = (() => {
     const content="q 842 0 0 595 0 0 cm /Plot Do Q\n";
     for(const [i,page] of pages.entries()){
       draw(canvas,s,page,3);
-      const img=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.97));
-      if(img?.type!=="image/jpeg")throw Error("JPEG encoding failed");
+      // Keep the download in the click event, even when automatic downloads
+      // outside a user gesture are blocked. Encode only one page at a time.
+      const url=canvas.toDataURL("image/jpeg",.97),prefix="data:image/jpeg;base64,";
+      if(!url.startsWith(prefix))throw Error("JPEG encoding failed");
+      const raw=atob(url.slice(prefix.length)),img=new Uint8Array(raw.length);
+      for(let j=0;j<raw.length;j++)img[j]=raw.charCodeAt(j);
       const id=3+3*i;
       object(id,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Plot "+(id+2)+" 0 R >> >> /Contents "+(id+1)+" 0 R >>");
       object(id+1,"<< /Length "+content.length+" >>\nstream\n"+content+"endstream");
       offsets[id+2]=bytes;
-      write((id+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width "+canvas.width+" /Height "+canvas.height+" /Filter /DCTDecode /Length "+img.size+" >>\nstream\n");
+      write((id+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width "+canvas.width+" /Height "+canvas.height+" /Filter /DCTDecode /Length "+img.length+" >>\nstream\n");
       write(img);write("\nendstream\nendobj\n");
     }
     canvas.width=0;
@@ -284,12 +288,12 @@ const WebReport = (() => {
       if(s.seeds.length>1)status.textContent+=" "+t("Equal seed weights. Gaps indicate missing values.","Ogni seed pesa allo stesso modo. Le interruzioni indicano dati mancanti.");
       preview();
     }
-    async function save(pages){
+    function save(pages){
       for(const el of [chart.select,split.select,single,all])el.disabled=true;
       const previous=status.textContent;
       status.textContent=t("Preparing PDF…","Preparazione PDF…");
       try{
-        const blob=await pdf(s,pages),link=node("a");
+        const blob=pdf(s,pages),link=node("a");
         link.href=URL.createObjectURL(blob);
         const tag=[name(s.cfg),s.labels.length+"c",s.cfg.partition,s.cfg.attack_params?.relative_budget,
           (s.cfg.malicious_clients?.length??0)+"m",s.cfg.aggregation,s.cfg.defenses?.[0]?.id,

@@ -88,8 +88,13 @@ def check_browser(origin, root, engine="chromium"):
         report.locator('[data-view="report"]').click()
         expect(report.locator("canvas")).to_be_visible()
         for mode in ("one", "all"):
-            with page.expect_download() as exported:
-                report.locator(f'[data-pdf="{mode}"]').click()
+            print(f"Checking {engine} PDF export ({mode})", flush=True)
+            try:
+                with page.expect_download() as exported:
+                    report.locator(f'[data-pdf="{mode}"]').click()
+            except Exception:
+                print(report.inner_text(), errors)
+                raise
             payload = Path(exported.value.path()).read_bytes()
             assert payload.startswith(b"%PDF-1.4") and payload.rstrip().endswith(b"%%EOF")
             pages = payload.count(b"/Type /Page ")
