@@ -88,7 +88,7 @@ def build(output):
 <label>Ordered defense stages (JSON array of id and params)<textarea id="web-design-defenses" rows="3">[]</textarea></label>
 <div class="fields">
 <label>Mode<select id="web-design-mode"><option value="single">Single experiment</option><option value="batch">Multi-seed batch</option><option value="sweep">Parameter sweep</option></select></label>
-<label>Campaign seeds<input id="web-design-seeds" value="0,1,2,3,4,5,6,7,8,9,10"></label>
+<div id="web-design-seed-range" class="seed-range-fields"><label>First seed<input id="web-design-seed-start" type="number" min="0" max="4294967286" step="1" value="0"></label><label>Last seed<input id="web-design-seed-end" type="number" min="0" max="4294967295" step="1" value="9"></label><p id="web-design-seed-summary" class="helper"></p></div>
 <label>Sweep axis<select id="web-design-axis"></select></label>
 <label>Sweep levels<input id="web-design-levels" placeholder="Comma-separated values"></label>
 </div><div class="result-actions"><button type="button" class="secondary" id="web-design-axes">Read current sweep axes</button>

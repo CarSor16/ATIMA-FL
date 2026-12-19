@@ -72,16 +72,29 @@ def check_browser(origin, root, engine="chromium"):
         page.route("**/*", lambda route: route.abort())
         count = len(requests)
         page.locator("#web-designer summary").click()
+        assert page.locator("#web-design-seed-range").is_hidden()
+        assert page.locator("#web-design-seed").is_visible()
+        assert page.locator("#web-design-components .parameter-guide").count() == 8
+        assert "L2 regularization" in page.locator("#web-design-components").text_content()
+        page.locator("#web-language").select_option("it")
+        assert "Regolarizzazione L2" in page.locator("#web-design-components").text_content()
+        page.locator("#web-language").select_option("en")
         with page.expect_download() as draft_event:
             page.locator("#web-design-download").click()
         draft = json.loads(Path(draft_event.value.path()).read_text(encoding="utf-8"))
         assert draft["schema_version"] == 1 and draft["mode"] == "single"
         assert not {"dataset_root", "output_root", "plugin_directory"} & set(draft["config"])
         page.locator("#web-design-mode").select_option("batch")
+        assert page.locator("#web-design-seed").is_hidden()
+        assert page.locator("#web-design-seed-range").is_visible()
+        expect(page.locator("#web-design-seed-end")).to_have_value("9")
+        page.locator("#web-design-seed-start").fill("10")
+        expect(page.locator("#web-design-seed-end")).to_have_value("19")
+        expect(page.locator("#web-design-seed-summary")).to_contain_text("10 total")
         with page.expect_download() as batch_event:
             page.locator("#web-design-download").click()
         batch = json.loads(Path(batch_event.value.path()).read_text(encoding="utf-8"))
-        assert batch["seeds"] == list(range(11))
+        assert batch["seeds"] == list(range(10, 20))
         page.locator("#web-designer summary").click()
         page.locator("#local-results-folder").set_input_files(str(root))
         expect(page.locator("#local-results-status")).to_contain_text("4 experiments read locally", timeout=60000)
@@ -94,7 +107,7 @@ def check_browser(origin, root, engine="chromium"):
                 const x=Math.round((190+20)*1.5),y=Math.round((341+20)*1.5);
                 const actual=[...ctx.getImageData(x,y,1,1).data].slice(0,3);
                 const dark=document.documentElement.dataset.theme==='dark';
-                const expected=WebReport.blues(1,dark).bg.match(/\\d+/g).map(Number);
+                const expected=WebReport.matrixColors(1,dark).bg.match(/\\d+/g).map(Number);
                 return {dark,actual,expected};
             }""")
         assert page.evaluate("document.documentElement.dataset.theme") == "dark"

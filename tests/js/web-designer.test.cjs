@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const source=fs.readFileSync(path.resolve(__dirname,"../../src/atima_fl/ui/static/web-designer.js"),"utf8");
+const context=vm.createContext({ATIMA_WEB_CATALOG:{defaults:{},catalog:{}}});
+vm.runInContext(source,context);
+const seeds=(first,last)=>Array.from(vm.runInContext(`ATIMAWebDesigner.seedsFromRange(${first},${last})`,context));
+assert.deepEqual(seeds(0,9),Array.from({length:10},(_,i)=>i));
+assert.deepEqual(seeds(10,19),Array.from({length:10},(_,i)=>i+10));
+for(const range of [[2,1],[0,50],[-1,8],[0.5,4]])assert.throws(()=>vm.runInContext(`ATIMAWebDesigner.seedsFromRange(${range[0]},${range[1]})`,context));
+console.log("Seed-range checks passed.");

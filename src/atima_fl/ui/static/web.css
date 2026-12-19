@@ -321,6 +321,10 @@ body.web-viewer #web-designer .component-grid .card:hover{transform:none;box-sha
 body.web-viewer #web-designer .component-grid .card label{color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}
 body.web-viewer #web-designer .component-grid .card p{color:var(--muted);font-size:12px;line-height:1.5}
 body.web-viewer #web-designer .component-grid .card textarea{width:100%;font-family:var(--mono);font-size:12px;resize:vertical;margin-top:6px}
+body.web-viewer #web-designer .seed-range-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.web-viewer #web-designer .seed-range-fields>p{grid-column:1/-1}
+body.web-viewer #web-designer .parameter-guide summary{cursor:pointer;color:var(--iris);font-size:12px}
+body.web-viewer #web-designer .parameter-guide ul{padding-left:20px;font-size:12px;line-height:1.55}
 body.web-viewer #web-designer textarea{width:100%;font-family:var(--mono);resize:vertical}
 body.web-viewer #web-designer>label,body.web-viewer #web-study>label{display:grid;gap:6px;margin-top:14px;font-size:11px;font-weight:650;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
 body.web-viewer #web-designer>label :is(input,textarea),body.web-viewer #web-study>label input{margin-top:6px;text-transform:none;letter-spacing:normal;font-weight:500}
@@ -437,8 +441,8 @@ body.is-hovering-client{cursor:pointer}
 @media(prefers-reduced-motion:reduce){
   .aurora,.grid-plane,.hint-dot,body.web-viewer .topo .link,body.web-viewer .topo .node,body.web-viewer .topo .pulse,body.web-viewer .topo .ring,body.web-viewer .topo .ring-rev{animation:none!important}
 }
-.web-viewer .report-preview{overflow:auto;max-width:100%;margin:16px 0;border-radius:10px}
-.web-viewer .report-preview canvas{display:block;width:100%;min-width:660px}
+.web-viewer .report-preview{overflow:auto;max-width:100%;margin:16px 0;border-radius:10px;text-align:center}
+.web-viewer .report-preview canvas{display:block;width:100%;min-width:660px;margin-inline:auto}
 .web-viewer .report-preview canvas.large-matrix{min-width:1100px}
 .web-viewer .report-controls label{min-width:0;max-width:100%}
 .web-viewer .report-controls select{max-width:100%;width:100%}

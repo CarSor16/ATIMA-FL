@@ -7,10 +7,13 @@ const WebReport = (() => {
   const fmt=(n,d=2)=>n.toLocaleString(currentLanguage,{maximumFractionDigits:d,minimumFractionDigits:d});
   const percent=v=>!finite(v)?"—":v===0?"0%":v===1?"100%":v<.001?"<"+fmt(.1,1)+"%":v>.999?">"+fmt(99.9,1)+"%":fmt(100*v,1)+"%";
   const ink="#142e49",muted="#425c74",blue="#1364b5",red="#bc4c2b";
-  function blues(v,dark=document.documentElement.dataset.theme==="dark"){
-    const p=Math.sqrt(Math.min(1,Math.max(0,v)));
-    const [r,g,b]=(dark?[26+54*p,30+82*p,48+162*p]:[239-233*p,248-182*p,255-113*p]).map(Math.round);
-    return {bg:"rgb("+[r,g,b]+")",fg:dark?"#f5f7ff":p>.67?"#ffffff":"#061529"};
+  function matrixColors(v,dark=document.documentElement.dataset.theme==="dark"){
+    const p=Math.sqrt(Math.min(1,Math.max(0,v))),middle=.58;
+    const low=dark?[35,27,30]:[255,248,232],yellow=dark?[255,204,74]:[255,224,112],high=dark?[198,40,36]:[184,29,25];
+    const from=p<middle?low:yellow,to=p<middle?yellow:high,part=p<middle?p/middle:(p-middle)/(1-middle);
+    const [r,g,b]=from.map((value,i)=>Math.round(value+(to[i]-value)*part));
+    const luminance=(r*299+g*587+b*114)/1000;
+    return {bg:"rgb("+[r,g,b]+")",fg:luminance>145?"#17202a":"#ffffff"};
   }
   function refresh(){for(const canvas of document.querySelectorAll(".report-preview canvas"))canvas.atimaRefresh?.();}
   function metrics(n){
@@ -48,12 +51,13 @@ const WebReport = (() => {
   function study(runs,controls=[]){
     const first=runs[0],labels=first.classes||[],cfg=first.config;
     const groups=controls.length?[controls,runs]:[runs];
-    const series=groups.map(group=>{
+    const series=groups.map((group,index)=>{
       const rows=group.map(run=>({
         hist:new Map((run.history||[]).map(row=>[row.round,{raw:row,data:values(row,labels)}])),
         test:values(run.metrics?.test,labels)
       }));
-      return {group,rows,label:name(group[0].config),color:group[0].config.attack==="none"?blue:red};
+      const attackPair=controls.length&&controls[0].config.attack!=="none";
+      return {group,rows,label:(attackPair?(index===0?"A · ":"B · "):"")+name(group[0].config),color:controls.length?(index===0?blue:red):group[0].config.attack==="none"?blue:red};
     });
     const rounds=[...new Set(series.flatMap(s=>s.rows.flatMap(row=>[...row.hist.keys()])))].sort((a,b)=>a-b);
     const cap=Math.max(1,rounds.at(-1)||0,Number.isInteger(first.round)&&first.round<=1000?first.round:0);
@@ -77,7 +81,7 @@ const WebReport = (() => {
       }
       return result;
     }
-    return {labels,cfg,cap,rounds,pages,matrices,seeds:runs.map(r=>r.config.seed),paired:controls.length>0};
+    return {labels,cfg,cap,rounds,pages,matrices,seeds:[...new Set(groups.flatMap(group=>group.map(r=>r.config.seed)))],paired:controls.length>0};
   }
 
   function metadata(s,c){
@@ -138,15 +142,16 @@ const WebReport = (() => {
         if(n>5)ctx.rotate(-Math.PI*.33);
         text(labels[i],0,0,size,ink,600,n<=5?"center":"left",n<=5?w-8:132);ctx.restore();
         for(let j=0;j<n;j++){
-          const v=page.cells[i][j],colors=finite(v)?blues(v,dark):{bg:"#f0f1f3",fg:muted};
+          const v=page.cells[i][j],colors=finite(v)?matrixColors(v,dark):{bg:"#f0f1f3",fg:muted};
           rect(x+j*w+1,y+i*h+1,w-2,h-2,colors.bg);
           text(percent(v),x+(j+.5)*w,cy,n<=5?23:Math.min(15,h*.66),colors.fg,600,"center",w-6);
         }
       }
       text(t("Row percentages · — no support","Percentuali per riga · — classe senza esempi")+
-        (showSupport?t(" · n = samples per seed"," · n = esempi per seed"):""),42,819,16,muted);
-      for(let i=0;i<100;i++)rect(836+2.6*i,812,3,14,blues(i/99,dark).bg);
-      text("0%",825,819,15,ink,400,"right",60);text("100%",1106,819,15);
+        (showSupport?t(" · n = samples per seed"," · n = esempi per seed"):""),W/2,803,16,muted,400,"center",1116);
+      const legendX=(W-260)/2;
+      for(let i=0;i<100;i++)rect(legendX+2.6*i,826,3,12,matrixColors(i/99,dark).bg);
+      text("0%",legendX-8,832,14,ink,400,"right",60);text("100%",legendX+268,832,14);
       return;
     }
     const proportion=!["mcc","loss"].includes(page.key);
@@ -263,7 +268,7 @@ const WebReport = (() => {
     single.type=all.type="button";single.dataset.pdf="one";all.dataset.pdf="all";
     bar.append(chart.label,split.label,single,all);
     const data=node("details"),summary=node("summary",t("Final test metrics","Metriche del test finale"));
-    data.append(summary,dataTable([t("Metric","Metrica"),...(s.paired?["No Attack"]:[]),name(s.cfg)],
+    data.append(summary,dataTable([t("Metric","Metrica"),...(s.paired?[name(controls[0].config)]:[]),name(s.cfg)],
       s.pages.map(p=>[p.title,...p.lines.map(l=>score(l.test,!["mcc","loss"].includes(p.key)))])));
     host.append(bar,status,figure,data);
     let list=[];
@@ -314,13 +319,13 @@ const WebReport = (() => {
     single.addEventListener("click",()=>save(list.filter(p=>p.key===chart.select.value)));
     all.addEventListener("click",()=>save(list));update();
   }
-  function panel(runs){
+  function panel(runs,controls=[],label=t("Charts & PDF","Grafici e PDF")){
     const el=node("details",undefined,"report-panel"),body=node("div");
-    el.append(node("summary",t("Charts & PDF","Grafici e PDF")),body);
+    el.append(node("summary",label),body);
     el.addEventListener("toggle",()=>{
-      if(el.open)mount(body,runs);else body.replaceChildren();
+      if(el.open)mount(body,runs,controls);else body.replaceChildren();
     });
     return el;
   }
-  return {mount,panel,study,blues,percent,refresh};
+  return {mount,panel,study,matrixColors,percent,refresh};
 })();

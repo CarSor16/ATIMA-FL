@@ -34,6 +34,11 @@ const ATIMAWebDesigner=(()=>{
     return c;
   }
   function list(text,parse){const parts=text.split(",").map(s=>s.trim());if(parts.some(s=>!s))throw Error("Enter nonempty comma-separated values");const values=parts.map(parse);if(new Set(values).size!==values.length)throw Error("Duplicate values");return values;}
+  function seedsFromRange(first,last){
+    const start=Number(first),end=Number(last),count=end-start+1;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end>4294967295||count<1||count>50)throw Error("Choose a seed range of 1–50 consecutive non-negative integers");
+    return Array.from({length:count},(_,index)=>start+index);
+  }
   function axes(c){
     const out=new Map();
     if(c.attack==="none")return out;
@@ -68,7 +73,7 @@ const ATIMAWebDesigner=(()=>{
     if(count>300)throw Error("Campaign exceeds 300 profiles");
     return {document:base,count};
   }
-  return Object.freeze({defaults,catalog,kinds,params,component,axes,draft});
+  return Object.freeze({defaults,catalog,kinds,params,component,axes,draft,seedsFromRange});
 })();
 function setupWebDesigner(){
   const root=$("web-designer");if(!root)return;
@@ -81,22 +86,102 @@ function setupWebDesigner(){
     else input.type=type;
     input.value=String(base[key]??"");wrapper.append(input);fields.append(wrapper);controls.set(key,input);
   };
+  const meanings={
+    alpha:["Dirichlet concentration: lower values create more uneven class mixes across clients.","Concentrazione Dirichlet: valori più bassi producono distribuzioni di classi più diverse tra client."],
+    weight_decay:["L2 regularization on model weights; 0 disables this penalty.","Regolarizzazione L2 sui pesi del modello; 0 disattiva la penalità."],
+    momentum:["Fraction of the previous SGD update carried into the next step.","Quota dell’aggiornamento SGD precedente mantenuta nel passo successivo."],
+    label_smoothing:["Moves part of each training target probability to the other classes.","Distribuisce parte della probabilità dell’etichetta sulle altre classi durante il training."],
+    target_class:["Class index used as the attack target; meaning depends on the selected attack.","Indice della classe bersaglio; il significato preciso dipende dall’attacco."],
+    relative_budget:["Maximum added update norm relative to the compromised client’s own update.","Norma massima aggiunta all’update, rapportata a quella dell’update del client compromesso."],
+    relative_l2:["Random Byzantine update norm relative to the client’s original update.","Norma dell’update Byzantine casuale rispetto all’update originale del client."],
+    max_examples:["Maximum number of local examples used by the attack per round.","Numero massimo di esempi locali usati dall’attacco in ogni round."],
+    poison_rate:["Fraction of eligible local examples modified by the attack.","Frazione degli esempi locali idonei modificata dall’attacco."],
+    remove_fraction:["Fraction of the target class removed from local training.","Frazione della classe bersaglio esclusa dal training locale."],
+    source_class:["Class index whose labels are changed.","Indice della classe di partenza le cui etichette vengono modificate."],
+    destination_class:["Replacement class index for changed labels.","Indice della classe assegnata al posto dell’etichetta originale."],
+    factor:["Multiplier applied to the client’s model update.","Moltiplicatore applicato all’update del modello del client."],
+    strength:["Magnitude multiplier used when reversing the update sign.","Moltiplicatore dell’intensità usato nell’inversione del segno dell’update."],
+    count_multiplier:["Multiplier applied to the declared sample count and aggregation weight.","Moltiplicatore applicato al numero di campioni dichiarato e al peso di aggregazione."],
+    lag_rounds:["Age, in rounds, of the replayed update.","Età, in round, dell’update riutilizzato."],
+    backdoor_target:["Class index predicted for samples containing the trigger.","Indice della classe da predire per i campioni che contengono il trigger."],
+    trigger_indices:["Feature indices modified to create the trigger.","Indici delle feature modificate per creare il trigger."],
+    trigger_values:["Values written to the selected trigger features.","Valori assegnati alle feature selezionate per il trigger."],
+    indices:["Feature indices affected by the selected data transformation.","Indici delle feature interessate dalla trasformazione dei dati."],
+    sigma:["Standard deviation of the injected Gaussian feature noise.","Deviazione standard del rumore gaussiano aggiunto alle feature."],
+    clip_min:["Lower feature-value bound after noise is applied.","Limite inferiore dei valori delle feature dopo l’aggiunta del rumore."],
+    clip_max:["Upper feature-value bound after noise is applied.","Limite superiore dei valori delle feature dopo l’aggiunta del rumore."],
+    clip_norm:["Maximum L2 norm allowed for each client update.","Norma L2 massima consentita per ogni update client."],
+    quantile:["Quantile of observed update norms used to set the adaptive clipping bound.","Quantile delle norme osservate usato per definire il limite di clipping adattivo."],
+    minimum_norm:["Lower bound for the adaptive clipping norm.","Limite inferiore della norma di clipping adattivo."],
+    scale:["Multiplier applied to the coordinate-wise median absolute deviation bound.","Moltiplicatore del limite basato sulla deviazione assoluta mediana per coordinata."],
+    minimum_mad:["Numerical floor for coordinate-wise median absolute deviation.","Valore minimo numerico della deviazione assoluta mediana per coordinata."],
+    knowledge:["Information available to the attacker; choices define local or oracle knowledge.","Informazioni disponibili all’attaccante; le opzioni distinguono conoscenza locale e oracle."],
+    ipm_epsilon:["Scale of the oracle direction used by Inner Product Manipulation.","Scala della direzione oracle usata da Inner Product Manipulation."],
+    alie_z:["ALIE perturbation magnitude; −1 selects its automatic bound.","Intensità della perturbazione ALIE; −1 usa il limite automatico."],
+    fang_variant:["FANG construction used for the selected robust aggregator.","Costruzione FANG usata con l’aggregatore robusto selezionato."],
+    fang_b:["Expands the coordinate range used to sample a FANG update.","Espande l’intervallo per coordinata usato per campionare un update FANG."],
+    byzantine_bound:["Assumed upper bound on malicious clients for the aggregation rule.","Limite assunto sul numero di client malevoli per la regola di aggregazione."],
+    select:["Number of client updates retained by Multi-Krum.","Numero di update client mantenuti da Multi-Krum."],
+    trim_count:["Number of extreme client values removed at each coordinate.","Numero di valori estremi rimossi per coordinata."],
+    iterations:["Maximum iterations used by the numerical aggregation procedure.","Numero massimo di iterazioni della procedura numerica di aggregazione."],
+    smoothing:["Small numerical stabilizer used by the geometric-median iteration.","Valore numerico di stabilizzazione usato nell’iterazione della mediana geometrica."],
+    tolerance:["Convergence threshold for the iterative aggregation procedure.","Soglia di convergenza della procedura iterativa di aggregazione."],
+    weighting:["Whether updates contribute uniformly or in proportion to sample count.","Stabilisce se gli update pesano uguale o in proporzione al numero di campioni."],
+    hidden:["Number of units in each hidden layer of the MLP.","Numero di unità in ciascun livello nascosto della MLP."],
+    task:["Dataset classification task, such as binary or multiclass.","Tipo di classificazione del dataset, ad esempio binaria o multiclasse."],
+    probability_clip:["Probability floor and ceiling used for numerically stable metric calculations.","Limiti di probabilità usati per calcolare le metriche in modo stabile."],
+  };
+  function parameterGuide(entry){
+    const it=currentLanguage==="it",summary=node("details",undefined,"parameter-guide");
+    summary.append(node("summary",it?"Cosa controllano i parametri":"What the parameters control"));
+    const list=node("ul");
+    for(const [key,spec] of Object.entries(entry.parameters||{})){
+      const meaning=meanings[key]?.[it?1:0]||spec.description|| (it?"Impostazione specifica di questo componente; vedi la descrizione sopra.":"Component-specific setting; see the description above.");
+      const bounds=[(it?"predefinito ":"default ")+JSON.stringify(spec.default),spec.minimum!==undefined?(it?"min ":"min ")+spec.minimum:null,spec.maximum!==undefined?(it?"max ":"max ")+spec.maximum:null,spec.choices?(it?"scelte ":"choices ")+spec.choices.join(" / "):null].filter(Boolean).join(" · ");
+      list.append(node("li",key.replaceAll("_"," ")+" — "+meaning+" ("+bounds+")"));
+    }
+    summary.append(list);return summary;
+  }
   for(const [key,label] of [["name","Experiment name"],["seed","Single experiment seed"],["clients","Clients"],["servers","Servers"],["rounds","Rounds"],["local_epochs","Local epochs"],["batch_size","Batch size"],["learning_rate","Learning rate"],["input_dim","Input features"],["num_classes","Classes"],["attack_start","Attack start"],["attack_end","Attack end"]])field(key,label,key==="name"?"text":"number");
   field("training_method","Training method","text",[["standard","Standard"],["hyperfl_plus_plus","HyperFL++"]]);
   field("evaluation_scope","Evaluation scope","text",[["shared","Shared"],["slice","Slice"]]);
   const ids=node("input");ids.value="0";ids.id="web-design-malicious";const idLabel=node("label","Malicious client IDs (comma separated)");idLabel.append(ids);fields.append(idLabel);
+  const componentLanguageRefreshers=[];
   for(const [kind,key] of ATIMAWebDesigner.kinds){
-    const section=node("section",undefined,"card"),label=node("label",kind),select=node("select"),description=node("p"),textarea=node("textarea");
+    const section=node("section",undefined,"card"),label=node("label",kind),select=node("select"),description=node("p"),textarea=node("textarea"),guide=node("div");
     textarea.rows=4;textarea.setAttribute("aria-label",kind+" parameters (JSON)");
     for(const entry of ATIMAWebDesigner.catalog[kind]){const option=node("option",entry.title+" · "+entry.id);option.value=entry.id;select.append(option);}
-    select.value=base[key];label.append(select);section.append(label,description,textarea);components.append(section);controls.set(key,select);paramsByField.set(key,textarea);
-    function refresh(){
+    select.value=base[key];label.append(select);
+    function renderHelp(){
       const entry=ATIMAWebDesigner.component(kind,select.value),help=entry.help?.[currentLanguage]||entry.help?.en;
       description.textContent=(entry.translations?.[currentLanguage]?.description||entry.description)+(help?" "+(help.mechanism||"")+" "+(help.intensity||""):"");
-      textarea.value=JSON.stringify(ATIMAWebDesigner.params(entry),null,2);
+      guide.replaceChildren(parameterGuide(entry));
     }
+    function refresh(){renderHelp();textarea.value=JSON.stringify(ATIMAWebDesigner.params(ATIMAWebDesigner.component(kind,select.value)),null,2);}
+    componentLanguageRefreshers.push(renderHelp);
     select.addEventListener("change",refresh);refresh();
+    section.append(label,description,textarea,guide);components.append(section);controls.set(key,select);paramsByField.set(key,textarea);
   }
+  $("web-language")?.addEventListener("change",()=>componentLanguageRefreshers.forEach(refresh=>refresh()));
+  const mode=$("web-design-mode"),singleSeed=$("web-design-seed").closest("label"),seedRange=$("web-design-seed-range"),seedStart=$("web-design-seed-start"),seedEnd=$("web-design-seed-end"),seedSummary=$("web-design-seed-summary");
+  let seedCount=10;
+  function updateSeedRange(changed){
+    singleSeed.classList.toggle("hidden",mode.value!=="single");
+    seedRange.classList.toggle("hidden",mode.value==="single");
+    const start=Number(seedStart.value),end=Number(seedEnd.value);
+    if(changed==="start"&&Number.isSafeInteger(start)&&start>=0){
+      const last=Math.min(4294967295,start+seedCount-1);seedEnd.value=String(last);seedCount=last-start+1;
+    }else if(changed==="end"&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&end>=start&&end-start<50)seedCount=end-start+1;
+    seedStart.max=String(4294967295-seedCount+1);
+    try{
+      const seeds=ATIMAWebDesigner.seedsFromRange(seedStart.value,seedEnd.value);
+      seedSummary.textContent=(currentLanguage==="it"?"Seed ":"Seeds ")+seeds[0]+"–"+seeds.at(-1)+" · "+seeds.length+(currentLanguage==="it"?" totali":" total");
+      return seeds.join(",");
+    }catch(error){seedSummary.textContent=error.message;return null;}
+  }
+  seedStart.addEventListener("input",()=>updateSeedRange("start"));
+  seedEnd.addEventListener("input",()=>updateSeedRange("end"));
+  mode.addEventListener("change",()=>updateSeedRange());updateSeedRange();
   function configuration(){
     const c=JSON.parse(JSON.stringify(base));
     for(const [key,input] of controls)c[key]=typeof base[key]==="number"?Number(input.value):input.value;
@@ -114,7 +199,8 @@ function setupWebDesigner(){
   $("web-design-download").addEventListener("click",()=>{
     const status=$("web-design-status");
     try{
-      const result=ATIMAWebDesigner.draft(configuration(),$("web-design-mode").value,$("web-design-seeds").value,$("web-design-axis").value,$("web-design-levels").value);
+      const seedText=updateSeedRange();if(seedText===null&&mode.value!=="single")throw Error(seedSummary.textContent);
+      const result=ATIMAWebDesigner.draft(configuration(),mode.value,seedText||"",$("web-design-axis").value,$("web-design-levels").value);
       const blob=new Blob([JSON.stringify(result.document,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=node("a");link.href=url;link.download="atima-web-draft.json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
       status.textContent=result.count+" planned profiles. Draft downloaded; run the local web-plan command for authoritative validation. No jobs submitted.";
     }catch(error){status.textContent=error.message;}

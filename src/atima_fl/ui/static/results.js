@@ -418,7 +418,7 @@ function matrixView(classes,matrix,title,normalized=false,difference=false){
       cell.style.backgroundColor=numeric(value)?"rgba("+rgb+","+(.06+.6*Math.abs(value)/maximum).toFixed(3)+")":"transparent";
       if(!difference&&numeric(value)&&typeof WebReport!=="undefined"){
         const ratio=normalized?value:maximum?Math.max(0,value)/maximum:0;
-        const light=WebReport.blues(ratio,false),dark=WebReport.blues(ratio,true);
+        const light=WebReport.matrixColors(ratio,false),dark=WebReport.matrixColors(ratio,true);
         cell.classList.add("theme-matrix-cell");
         for(const [key,color] of [["light-bg",light.bg],["light-fg",light.fg],["dark-bg",dark.bg],["dark-fg",dark.fg]])
           cell.style.setProperty("--matrix-"+key,color);
@@ -432,7 +432,7 @@ function matrixView(classes,matrix,title,normalized=false,difference=false){
   }
   table.append(body);wrapper.append(table);column.append(wrapper);return column;
 }
-function matrixAnalysis(first,second,compatible){
+function matrixAnalysis(first,second,compatible,includeExports=true){
   const section=node("section",undefined,"result-section"),normal=checkControl("Normalize by true class",matrixNormalized);
   section.append(normal.label,node("p","Rows: real class · columns: predicted class. Zero-support normalized rows remain unavailable.","helper"));
   const drawing=node("div",undefined,"manual-matrix-grid");section.append(drawing);
@@ -449,6 +449,13 @@ function matrixAnalysis(first,second,compatible){
     }
   }
   normal.input.addEventListener("change",redraw);redraw();
+  if(includeExports&&typeof WebReport!=="undefined"){
+    const exports=node("section",undefined,"matrix-exports");
+    const it=currentLanguage==="it";
+    exports.append(node("h4",it?"Esporta grafici e PDF":"Export charts and PDF"),WebReport.panel([first],[],(it?"Esperimento singolo · ":"Single experiment · ")+first.id));
+    if(second&&compatible)exports.append(WebReport.panel([second],[first],(it?"Confronto A/B · ":"A/B comparison · ")+first.id+" / "+second.id));
+    section.append(exports);
+  }
   section.append(node("p","Difference colors indicate count changes, not improvement or degradation.","helper"));return section;
 }
 function analysisContext(){
@@ -1152,7 +1159,7 @@ function renderResults(values){
       if(metric)content.append(node("h4","Final test metrics"),metricCards(metric));
       else content.append(node("p","Final test metrics are not available for this run."));
       if(typeof WebReport!=="undefined")content.append(WebReport.panel([value]));
-      content.append(perClassAnalysis(value,null,false),matrixAnalysis(value,null,false),roundChart(value,null));
+      content.append(perClassAnalysis(value,null,false),matrixAnalysis(value,null,false,false),roundChart(value,null));
       const configuration=node("details",undefined,"result-raw");
       configuration.append(node("summary","Recorded configuration (including attack parameters)"),
         node("pre",JSON.stringify(value.config||{},null,2)));content.append(configuration);

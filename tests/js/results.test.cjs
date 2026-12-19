@@ -309,11 +309,22 @@ check("cohort CSV protects text cells and requires audited confusion axes",()=>{
   assert.ok(!JSON.stringify(rows).includes("CleanSeed0"));
 });
 for(const name of ["recovery-study.js","web-report.js"])vm.runInContext(fs.readFileSync(path.join(base,name),"utf8"),context);
-check("confusion-matrix gradients provide readable light and dark palettes",()=>{
-  const light=plain(evaluate("WebReport.blues(.5,false)")),dark=plain(evaluate("WebReport.blues(.5,true)"));
-  assert.notEqual(light.bg,dark.bg);assert.equal(dark.fg,"#f5f7ff");
-  assert.equal(plain(evaluate("WebReport.blues(0,true)")).bg,"rgb(26,30,48)");
-  assert.equal(plain(evaluate("WebReport.blues(1,true)")).fg,"#f5f7ff");
+check("confusion-matrix gradients use readable theme-aware red and yellow palettes",()=>{
+  const light=plain(evaluate("WebReport.matrixColors(.3364,false)")),dark=plain(evaluate("WebReport.matrixColors(.3364,true)"));
+  const high=plain(evaluate("WebReport.matrixColors(1,false)"));
+  assert.notEqual(light.bg,dark.bg);assert.notEqual(light.bg,high.bg);
+  assert.match(light.bg,/255,224,112/);assert.match(high.bg,/184,29,25/);
+  assert.equal(plain(evaluate("WebReport.matrixColors(0,true)")).bg,"rgb(35,27,30)");
+  assert.equal(plain(evaluate("WebReport.matrixColors(0,false)")).fg,"#17202a");
+  assert.equal(high.fg,"#ffffff");
+});
+check("matrix analysis exposes single-run and compatible A/B chart exports",()=>{
+  const view=evaluate("matrixAnalysis(a,b,true)"),panels=view.querySelectorAll(".report-panel");
+  assert.equal(panels.length,2);
+  assert.ok(panels[0].textContent.includes("Single experiment · Baseline_MLP"));
+  assert.ok(panels[1].textContent.includes("A/B comparison · Baseline_MLP / LabelFlip_MLP"));
+  const single=evaluate("matrixAnalysis(a,null,false)");assert.equal(single.querySelectorAll(".report-panel").length,1);
+  const pair=plain(evaluate("WebReport.study([b],[a])"));assert.equal(pair.paired,true);assert.equal(pair.pages[0].lines[0].label,"No Attack");
 });
 check("resolved paired rounds match an implicit cap but reject contradictory evidence",()=>{
   const key=n=>({seed_condition:{key:JSON.stringify({config:{paired_rounds:n},round:50})}});
